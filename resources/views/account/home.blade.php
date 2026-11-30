@@ -12,7 +12,7 @@
     <article class="card" style="margin-top:1rem">
         <span class="badge">{{ $subscription->status }}</span>
         <h2>{{ $subscription->plan->name ?? 'Custom week' }}</h2>
-        <p>{{ $subscription->starts_on->toFormattedDateString() }} – {{ $subscription->ends_on->toFormattedDateString() }} · {{ \App\Support\Catalog::GOALS[$subscription->goal] }}</p>
+        <p>{{ $subscription->starts_on->toFormattedDateString() }} – {{ $subscription->ends_on->toFormattedDateString() }} · {{ \App\Support\Catalog::GOALS[$subscription->goal] ?? $subscription->goal }}</p>
         @if ($subscription->schedule)
             @foreach ($subscription->schedule->days as $day)
                 <p><strong>{{ ucfirst($day->day) }}:</strong>

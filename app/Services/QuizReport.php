@@ -22,18 +22,21 @@ class QuizReport
 
         return [
             'quiz' => $quiz,
-            'goal' => Catalog::GOALS[$goal],
-            'goalNote' => Catalog::GOAL_NOTES[$goal],
+            'goal' => Catalog::GOALS[$goal] ?? $goal,
+            'goalNote' => Catalog::GOAL_NOTES[$goal] ?? '',
             'portion' => $this->portion($goal),
             'activity' => $activity['label'],
             'factor' => $activity['factor'],
-            'asked' => collect($quiz->goals)->map(fn ($key) => Catalog::QUIZ_GOALS[$key] ?? $key)->implode(', '),
+            'asked' => collect($quiz->goals)->map(fn ($key) => Catalog::QUIZ_GOALS[$key] ?? [
+                'gain' => 'Gain weight',
+                'muscle' => 'Build muscle',
+            ][$key] ?? $key)->implode(', '),
             'age' => $quiz->date_of_birth->age,
             'height' => $quiz->height_in > 0
                 ? $quiz->height_ft.' ft '.$quiz->height_in.' in'
                 : $quiz->height_ft.' ft',
             'sex' => ucfirst($quiz->gender),
-            'weight' => rtrim(rtrim(number_format((float) $quiz->weight_kg, 1), '0'), '.').' kg',
+            'weight' => $this->weightLabel((float) $quiz->weight_kg),
             'date' => $quiz->created_at?->timezone(config('app.timezone'))->format('j F Y') ?? now()->format('j F Y'),
             'steps' => $this->steps($quiz, $activity, $muscle),
             'plans' => $plans,
@@ -70,12 +73,21 @@ class QuizReport
         ];
     }
 
+    private function weightLabel(float $kg): string
+    {
+        $lb = round($kg * 2.2046226218, 1);
+        $kgLabel = rtrim(rtrim(number_format($kg, 1), '0'), '.');
+        $lbLabel = rtrim(rtrim(number_format($lb, 1), '0'), '.');
+
+        return $kgLabel.' kg · '.$lbLabel.' lb';
+    }
+
     private function portion(string $goal): string
     {
         return match ($goal) {
-            'cut' => 'A Cut plate is 85% of the maintain recipe. The dish stays the same.',
-            'bulk' => 'A Bulk plate is 115% of the maintain recipe. The dish stays the same.',
-            default => 'A Maintain plate is the recipe as it is written.',
+            'cut' => 'A Something Light plate is 85% of the Something Just Right recipe. The dish stays the same.',
+            'bulk' => 'A larger plate is 115% of the Something Just Right recipe. The dish stays the same.',
+            default => 'A Something Just Right plate is the recipe as it is written.',
         };
     }
 }

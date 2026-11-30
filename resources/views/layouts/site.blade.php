@@ -28,7 +28,7 @@
             <a href="{{ route('build.index') }}">Build a week</a>
             <a href="{{ route('plans.index') }}">Plans</a>
             <a href="{{ route('blog.index') }}">Journal</a>
-            <a href="{{ route('cart.index') }}">Tray ({{ $cartCount }})</a>
+            <a href="{{ route('cart.index') }}">Cart ({{ $cartCount }})</a>
             @auth
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}">Office</a>
@@ -57,7 +57,7 @@
         <div class="wrap cols">
             <div>
                 <span class="wordmark">Something <em>Light</em></span>
-                <p>Wholesome Nigerian plates for Abuja. You eat, we count. Same recipe, three easy sizes, and no lecture with the meal.</p>
+                <p>Wholesome Nigerian plates for Abuja. You eat, we count. Same recipe, two sizes, and no lecture with the meal.</p>
             </div>
             <div>
                 <a href="{{ route('menu.index') }}">Menu</a><br>

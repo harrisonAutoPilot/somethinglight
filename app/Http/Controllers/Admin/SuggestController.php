@@ -15,6 +15,7 @@ use App\Models\Plan;
 use App\Models\Schedule;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Support\Catalog;
 use App\Support\Money;
 use App\Support\Search;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +32,7 @@ class SuggestController extends Controller
         $like = Search::like($term);
 
         $items = match ($module) {
-            'meals' => Meal::query()->where('name', 'like', $like)->orderBy('name')->limit(8)->get()
+            'meals' => Meal::query()->whereIn('meal_type', array_keys(Catalog::MEAL_TYPES))->where('name', 'like', $like)->orderBy('name')->limit(8)->get()
                 ->map(fn (Meal $meal) => [
                     'name' => $meal->name,
                     'detail' => $meal->typeLabel(),

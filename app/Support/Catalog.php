@@ -5,22 +5,22 @@ namespace App\Support;
 class Catalog
 {
     public const GOALS = [
-        'cut' => 'Cut',
-        'maintain' => 'Maintain',
-        'bulk' => 'Bulk',
+        'cut' => 'Something Light',
+        'maintain' => 'Something Just Right',
+        // 'bulk' => 'Bulk',
     ];
 
     public const GOAL_NOTES = [
         'cut' => 'The smaller plate. Same dish, a little less.',
         'maintain' => 'The steady plate, for an easy week.',
-        'bulk' => 'The larger plate, when the day asks for more.',
+        // 'bulk' => 'The larger plate, when the day asks for more.',
     ];
 
     public const MEAL_TYPES = [
         'breakfast' => 'Breakfast',
         'lunch' => 'Lunch',
         'dinner' => 'Dinner',
-        'snack' => 'Snack',
+        // 'snack' => 'Snack',
         'bread' => 'Breads & bakes',
     ];
 
@@ -29,9 +29,9 @@ class Catalog
     ];
 
     public const CATEGORIES = [
-        'weight_loss' => 'Weight loss',
-        'gain' => 'Healthy weight gain',
-        'muscle' => 'Muscle gain',
+        // 'weight_loss' => 'Weight loss',
+        // 'gain' => 'Healthy weight gain',
+        // 'muscle' => 'Muscle gain',
         'diabetes' => 'Diabetes friendly',
         'heart' => 'Heart friendly',
         'african' => 'African plates',
@@ -50,8 +50,8 @@ class Catalog
     public const QUIZ_GOALS = [
         'lose' => 'Lose weight',
         'maintain' => 'Maintain weight',
-        'gain' => 'Gain weight',
-        'muscle' => 'Build muscle',
+        // 'gain' => 'Gain weight',
+        // 'muscle' => 'Build muscle',
     ];
 
     /** Portion multiplier against the maintain recipe. */

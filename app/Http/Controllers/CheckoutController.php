@@ -10,6 +10,7 @@ use App\Services\CheckoutService;
 use App\Support\Catalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -18,7 +19,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'source' => 'required|in:cart,week,pack,plan',
-            'goal' => 'nullable|in:cut,maintain,bulk',
+            'goal' => 'nullable|in:'.implode(',', array_keys(Catalog::GOALS)),
             'schedule_id' => 'nullable|exists:schedules,id',
             'plan_id' => 'nullable|exists:plans,id',
             'duration' => 'nullable|in:week,month',
@@ -44,7 +45,7 @@ class CheckoutController extends Controller
         $locationId = $request->integer('location_id') ?: $request->user()->location_id;
         try {
             $quote = $checkout->quote($draft, $code, $locationId, $request->string('fulfillment')->toString() ?: 'delivery');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $quote = $checkout->quote($draft, null, $locationId, 'delivery');
             session()->flash('errors', $e->validator->errors());
         }

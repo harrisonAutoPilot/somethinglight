@@ -10,7 +10,6 @@ use App\Models\Faq;
 use App\Models\Location;
 use App\Models\Plan;
 use App\Models\SiteSetting;
-use App\Support\Catalog;
 use App\Support\Search;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +41,7 @@ class ContentController extends Controller
         $plan->update([
             'description' => $data['description'] ?? $plan->description,
             'active' => $request->boolean('active'),
-            'prices' => $data['prices'],
+            'prices' => array_merge($plan->prices ?? [], $data['prices']),
         ]);
 
         return back()->with('status', $plan->name.' prices saved.');

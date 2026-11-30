@@ -8,8 +8,9 @@ use App\Services\DocumentPrinter;
 use App\Services\QuizReport;
 use App\Support\Catalog;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -24,8 +25,10 @@ class QuizController extends Controller
     {
         $data = $request->validate([
             'goals' => 'required|array|min:1|max:3',
-            'goals.*' => 'in:lose,maintain,gain,muscle',
-            'weight_kg' => 'required|numeric|min:35|max:250',
+            'goals.*' => 'in:'.implode(',', array_keys(Catalog::QUIZ_GOALS)),
+            'weight' => 'required_without:weight_kg|numeric|min:1',
+            'weight_unit' => 'required_with:weight|in:kg,lb',
+            'weight_kg' => 'required_without:weight|numeric|min:35|max:250',
             'height_ft' => 'required|integer|min:4|max:7',
             'height_in' => 'nullable|integer|min:0|max:11',
             'date_of_birth' => 'required|date|before:-16 years',
@@ -34,9 +37,10 @@ class QuizController extends Controller
             'intent' => 'nullable|in:view,pdf',
         ]);
 
+        $data['weight_kg'] = $this->weightInKg($data);
         $estimate = $calculator->estimate($data);
         $quiz = BodyQuiz::query()->create([
-            ...collect($data)->except(['goals', 'intent'])->all(),
+            ...collect($data)->except(['goals', 'intent', 'weight', 'weight_unit'])->all(),
             'goals' => $data['goals'],
             'height_in' => $data['height_in'] ?? 0,
             'email' => null,
@@ -74,6 +78,25 @@ class QuizController extends Controller
     public function pdf(BodyQuiz $quiz, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse
     {
         return $this->download($quiz, $report, $printer);
+    }
+
+    private function weightInKg(array $data): float
+    {
+        if (! isset($data['weight'])) {
+            return (float) $data['weight_kg'];
+        }
+
+        $kg = ($data['weight_unit'] ?? 'kg') === 'lb'
+            ? round((float) $data['weight'] * 0.45359237, 2)
+            : round((float) $data['weight'], 2);
+
+        if ($kg < 35 || $kg > 250) {
+            throw ValidationException::withMessages([
+                'weight' => 'Enter a weight between 35 and 250 kg, or about 77 and 551 lb.',
+            ]);
+        }
+
+        return $kg;
     }
 
     private function download(BodyQuiz $quiz, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse

@@ -24,7 +24,7 @@
     @foreach (\App\Support\Catalog::DAYS as $day)
         <h3>{{ ucfirst($day) }}</h3>
         <div class="grid-2">
-            @foreach (['breakfast','lunch','dinner','snack'] as $type)
+            @foreach (['breakfast','lunch','dinner' /* ,'snack' */] as $type)
                 <div class="field"><label>{{ $type }}</label>
                     <select name="slots[{{ $day }}][{{ $type }}]">
                         <option value="">—</option>

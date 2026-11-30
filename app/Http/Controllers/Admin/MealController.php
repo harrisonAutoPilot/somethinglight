@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Allergen;
 use App\Models\Ingredient;
 use App\Models\Meal;
+use App\Models\ScheduleItem;
 use App\Support\Catalog;
 use App\Support\Search;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,7 @@ class MealController extends Controller
         return view('admin.meals.index', [
             'search' => $search,
             'meals' => Meal::query()
+                ->whereIn('meal_type', array_keys(Catalog::MEAL_TYPES))
                 ->withCount('ingredients')
                 ->when($search !== '', fn ($query) => $query->where('name', 'like', Search::like($search)))
                 ->orderBy('meal_type')
@@ -78,7 +80,7 @@ class MealController extends Controller
 
     public function destroy(Meal $meal): RedirectResponse
     {
-        if (\App\Models\ScheduleItem::query()->where('meal_id', $meal->id)->exists()) {
+        if (ScheduleItem::query()->where('meal_id', $meal->id)->exists()) {
             return back()->withErrors(['meal' => 'This meal is inside a schedule. Remove it there first.']);
         }
         $meal->delete();
@@ -97,7 +99,6 @@ class MealController extends Controller
             'prices' => 'required|array',
             'prices.cut' => 'required|numeric|min:0',
             'prices.maintain' => 'required|numeric|min:0',
-            'prices.bulk' => 'required|numeric|min:0',
             'nutrition' => 'required|array',
             'categories' => 'array',
             'prepared_qty' => 'nullable|integer|min:0',
@@ -114,12 +115,21 @@ class MealController extends Controller
         while (Meal::query()->where('slug', $slug)->when($meal, fn ($q) => $q->whereKeyNot($meal->id))->exists()) {
             $slug = $base.'-'.$i++;
         }
+        if ($meal?->meal_type === 'snack') {
+            $data['meal_type'] = 'snack';
+        }
         $data['slug'] = $slug;
-        $data['categories'] = array_values($request->input('categories', []));
+        $hiddenCategories = ['weight_loss', 'gain', 'muscle'];
+        $kept = array_values(array_intersect($meal?->categories ?? [], $hiddenCategories));
+        $data['categories'] = array_values(array_unique([...$request->input('categories', []), ...$kept]));
         foreach (['spotlight', 'is_new', 'is_best_seller', 'is_chef_special', 'is_addon', 'is_substitutable', 'sold_out', 'preorder_enabled', 'same_day_enabled'] as $flag) {
             $data[$flag] = $request->boolean($flag);
         }
         $data['prepared_qty'] = (int) ($data['prepared_qty'] ?? 0);
+        $existingPrices = $meal?->prices ?? [];
+        $existingNutrition = $meal?->nutrition ?? [];
+        $data['prices']['bulk'] = $data['prices']['bulk'] ?? ($existingPrices['bulk'] ?? $data['prices']['maintain']);
+        $data['nutrition']['bulk'] = $data['nutrition']['bulk'] ?? ($existingNutrition['bulk'] ?? $data['nutrition']['maintain']);
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('meals', 'public');
         } else {

@@ -20,7 +20,7 @@
                 <h3>{{ ucfirst($day) }} @if(in_array($day, ['saturday','sunday'])) <span class="badge">Friday drop</span> @endif</h3>
                 <form method="post" action="{{ route('build.toggle', $day) }}">@csrf<button class="btn small secondary">{{ $on ? 'Skip day' : 'Include day' }}</button></form>
             </div>
-            @foreach (['breakfast','lunch','dinner','snack'] as $type)
+            @foreach (['breakfast','lunch','dinner' /* ,'snack' */] as $type)
                 @php $id = $state['slots'][$day][$type] ?? null; $meal = $id ? $meals->get($id) : null; @endphp
                 <div class="row" style="justify-content:space-between;margin:.4rem 0">
                     <div>

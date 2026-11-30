@@ -21,7 +21,7 @@
         <article class="card">
             <h3>{{ ucfirst($day->day) }}</h3>
             @foreach ($day->items as $item)
-                @if ($item->meal)
+                @if ($item->meal && isset(\App\Support\Catalog::MEAL_TYPES[$item->meal_type]))
                     <p><strong>{{ \App\Support\Catalog::MEAL_TYPES[$item->meal_type] ?? $item->meal_type }}:</strong>
                         {{ $item->meal->name }} · @naira($item->meal->priceFor($schedule->goal)) · {{ $item->meal->nutritionFor($schedule->goal)['kcal'] }} kcal</p>
                 @endif

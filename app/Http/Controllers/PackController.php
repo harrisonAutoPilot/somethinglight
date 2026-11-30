@@ -19,6 +19,7 @@ class PackController extends Controller
         $packs = Schedule::query()
             ->where('is_public', true)
             ->where('archived', false)
+            ->whereIn('goal', array_keys(Catalog::GOALS))
             ->when($search !== '', function ($query) use ($search) {
                 $like = Search::like($search);
                 $query->where(fn ($inner) => $inner->where('name', 'like', $like)->orWhere('description', 'like', $like));
@@ -40,6 +41,7 @@ class PackController extends Controller
         $packs = Schedule::query()
             ->where('is_public', true)
             ->where('archived', false)
+            ->whereIn('goal', array_keys(Catalog::GOALS))
             ->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('description', 'like', $like))
             ->withCount('days')
             ->orderBy('name')
@@ -57,7 +59,7 @@ class PackController extends Controller
 
     public function show(Schedule $schedule): View
     {
-        abort_unless($schedule->is_public && ! $schedule->archived, 404);
+        abort_unless($schedule->is_public && ! $schedule->archived && isset(Catalog::GOALS[$schedule->goal]), 404);
         $schedule->load('days.items.meal');
 
         return view('packs.show', compact('schedule'));
@@ -65,7 +67,7 @@ class PackController extends Controller
 
     public function use(Schedule $schedule): RedirectResponse
     {
-        abort_unless($schedule->is_public, 404);
+        abort_unless($schedule->is_public && isset(Catalog::GOALS[$schedule->goal]), 404);
         $schedule->load('days.items');
         $slots = [];
         foreach (Catalog::DAYS as $day) {
@@ -73,6 +75,9 @@ class PackController extends Controller
         }
         foreach ($schedule->days as $day) {
             foreach ($day->items as $item) {
+                if (! isset(Catalog::MEAL_TYPES[$item->meal_type])) {
+                    continue;
+                }
                 $slots[$day->day][$item->meal_type] = $item->meal_id;
             }
         }

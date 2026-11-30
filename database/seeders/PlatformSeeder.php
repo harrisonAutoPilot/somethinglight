@@ -250,6 +250,7 @@ class PlatformSeeder extends Seeder
             'password' => 'password',
             'role' => 'admin',
             'onboarded_at' => now(),
+            'allergens_prompted_at' => now(),
         ]);
         User::query()->create([
             'name' => 'Tomi Adebayo',
@@ -261,6 +262,7 @@ class PlatformSeeder extends Seeder
             'address' => '14 Gana Street, Maitama',
             'phone' => '08030000001',
             'onboarded_at' => now(),
+            'allergens_prompted_at' => now(),
         ]);
         $partner = User::query()->create([
             'name' => 'Ife Daniels',
@@ -272,6 +274,7 @@ class PlatformSeeder extends Seeder
             'bank_name' => 'Example Bank',
             'bank_account' => '0123456789',
             'onboarded_at' => now(),
+            'allergens_prompted_at' => now(),
         ]);
         Discount::query()->create([
             'code' => $partner->referral_code,
@@ -293,8 +296,8 @@ class PlatformSeeder extends Seeder
             'title' => 'Why the same stew can be three different meals',
             'slug' => 'same-stew-three-plates',
             'category' => 'kitchen',
-            'excerpt' => 'Cut, maintain, and bulk are not different recipes. They are different amounts of the same plate, priced and labelled so you can see the difference.',
-            'body' => "Most meal plans hide the portion. You get a box, a calorie number printed small, and a hope that it matches the week you are having.\n\nSomething Light cooks one recipe and plates it three ways. Cut is the smaller serving. Maintain is the steady one. Bulk is the larger one, for weeks when training is doing the work. The menu shows calories, protein, and price for the tier you picked, so the box matches the number.\n\nIf a plate does not suit you, swap it. The kitchen would rather cook a different dish than watch a good one go in the bin.",
+            'excerpt' => 'Something Light and Something Just Right are not different recipes. They are different amounts of the same plate, priced and labelled so you can see the difference.',
+            'body' => "Most meal plans hide the portion. You get a box, a calorie number printed small, and a hope that it matches the week you are having.\n\nSomething Light cooks one recipe and plates it two ways. Something Light is the smaller serving. Something Just Right is the steady one. The menu shows calories, protein, and price for the size you picked, so the box matches the number.\n\nIf a plate does not suit you, swap it. The kitchen would rather cook a different dish than watch a good one go in the bin.",
             'featured' => true,
             'published_at' => now()->subDays(6),
         ]);
@@ -310,7 +313,7 @@ class PlatformSeeder extends Seeder
         ]);
 
         $faqs = [
-            ['Plans & calories', 'What do Cut, Maintain, and Bulk mean?', 'They are portion sizes of the same recipe. Cut is smaller, Maintain is the middle plate, Bulk is larger. Price and macros change with the tier.'],
+            ['Plans & calories', 'What do Something Light and Something Just Right mean?', 'They are portion sizes of the same recipe. Something Light is the smaller plate. Something Just Right is the steady one. Price and macros change with the size.'],
             ['Plans & calories', 'What is the difference between the quiz and building a week?', 'The quiz estimates a calorie target from your body and activity, then points at a plan. Building a week lets you pick every plate yourself.'],
             ['Delivery', 'Where do you deliver?', 'Across the areas listed at checkout. Each area has its own fee. Pickup is free.'],
             ['Delivery', 'Can I get a meal today?', 'Only plates with portions already prepared, and only while the same-day pass is open. Everything else is a preorder for the next delivery day. Weekend plates leave on Friday.'],
@@ -318,7 +321,7 @@ class PlatformSeeder extends Seeder
             ['Subscriptions', 'Can I ban a meal?', 'Yes. Your blacklist is a hard stop. We will not assign those plates.'],
             ['Pricing & payment', 'How do partner codes work?', 'An approved partner code takes 10% off the meal subtotal. The partner earns 10% of what you pay for the meals, after a 7-day hold, paid on Friday.'],
             ['Storage & quality', 'How long do the meals keep?', 'Most plates keep 2–3 days in the fridge. Cold dishes say so on the meal page and should not be reheated.'],
-            ['Health', 'Do you cover allergies?', 'Each meal lists its allergens. Add yours in onboarding and we keep them on your account. This is not a medical prescription.'],
+            ['Health', 'Do you cover allergies?', 'Each meal lists its allergens. Add yours from the prompt on the home page, or later from your profile. This is not a medical prescription.'],
             ['Help', 'How do I reach you?', 'Use the account page after you order, or write to the kitchen office from the details on your receipt.'],
         ];
         foreach ($faqs as $i => [$category, $question, $answer]) {

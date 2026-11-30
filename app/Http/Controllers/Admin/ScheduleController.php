@@ -50,9 +50,18 @@ class ScheduleController extends Controller
 
     public function update(Request $request, Schedule $schedule): RedirectResponse
     {
+        $schedule->load('days.items');
+        $hidden = [];
+        foreach ($schedule->days as $day) {
+            foreach ($day->items as $item) {
+                if (! isset(Catalog::MEAL_TYPES[$item->meal_type])) {
+                    $hidden[$day->day][] = $item;
+                }
+            }
+        }
         $schedule->update($this->payload($request, $schedule));
         $schedule->days()->delete();
-        $this->syncDays($schedule, $request);
+        $this->syncDays($schedule, $request, $hidden);
 
         return back()->with('status', 'Schedule updated.');
     }
@@ -110,12 +119,13 @@ class ScheduleController extends Controller
         ];
     }
 
-    private function syncDays(Schedule $schedule, Request $request): void
+    private function syncDays(Schedule $schedule, Request $request, array $hidden = []): void
     {
         foreach (Catalog::DAYS as $index => $day) {
             $slots = $request->input("slots.$day", []);
             $filled = array_filter($slots);
-            if ($filled === []) {
+            $kept = $hidden[$day] ?? [];
+            if ($filled === [] && $kept === []) {
                 continue;
             }
             $dayModel = $schedule->days()->create(['day' => $day, 'sort' => $index]);
@@ -127,6 +137,13 @@ class ScheduleController extends Controller
                 $dayModel->items()->create([
                     'meal_id' => $mealId,
                     'meal_type' => $type,
+                    'sort' => $sort++,
+                ]);
+            }
+            foreach ($kept as $item) {
+                $dayModel->items()->create([
+                    'meal_id' => $item->meal_id,
+                    'meal_type' => $item->meal_type,
                     'sort' => $sort++,
                 ]);
             }

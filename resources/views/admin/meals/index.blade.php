@@ -9,7 +9,7 @@
     'empty' => 'No meals match that.',
 ])
 <table>
-    <tr><th>Name</th><th>Type</th><th>Cut</th><th>Same day</th><th>Recipe lines</th><th></th></tr>
+    <tr><th>Name</th><th>Type</th><th>Something Light</th><th>Same day</th><th>Recipe lines</th><th></th></tr>
     @foreach ($meals as $meal)
         <tr>
             <td>{{ $meal->name }}</td>

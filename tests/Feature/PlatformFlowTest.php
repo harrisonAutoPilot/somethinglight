@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Allergen;
+use App\Models\BodyQuiz;
 use App\Models\Ingredient;
 use App\Models\Location;
 use App\Models\Meal;
 use App\Models\Order;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\CalorieCalculator;
 use Database\Seeders\PlatformSeeder;
@@ -46,13 +49,89 @@ class PlatformFlowTest extends TestCase
             'intent' => 'view',
         ])->assertRedirect();
 
-        $quiz = \App\Models\BodyQuiz::query()->latest('id')->firstOrFail();
+        $quiz = BodyQuiz::query()->latest('id')->firstOrFail();
         $this->assertNull($quiz->email);
         $this->get(route('quiz.show', $quiz))
             ->assertOk()
             ->assertSee('1,633')
             ->assertSee('Download PDF')
             ->assertSee('How this number was made');
+    }
+
+    public function test_quiz_accepts_weight_in_pounds(): void
+    {
+        $this->seed(PlatformSeeder::class);
+
+        $this->post('/quiz', [
+            'goals' => ['lose'],
+            'weight' => 176.37,
+            'weight_unit' => 'lb',
+            'height_ft' => 5,
+            'height_in' => 10,
+            'date_of_birth' => '1990-01-01',
+            'gender' => 'male',
+            'activity_level' => 'sedentary',
+            'intent' => 'view',
+        ])->assertRedirect();
+
+        $quiz = BodyQuiz::query()->latest('id')->firstOrFail();
+        $this->assertEquals(80, (float) $quiz->weight_kg);
+        $this->assertSame(1633, $quiz->calorie_target);
+    }
+
+    public function test_registration_stores_phone_and_area(): void
+    {
+        $this->seed(PlatformSeeder::class);
+        $location = Location::query()->where('slug', 'maitama')->firstOrFail();
+
+        $this->post('/register', [
+            'name' => 'Ada Musa',
+            'email' => 'ada@example.test',
+            'password' => 'password1',
+            'password_confirmation' => 'password1',
+            'phone' => '08031234567',
+            'location_id' => $location->id,
+        ])->assertRedirect(route('home'));
+
+        $user = User::query()->where('email', 'ada@example.test')->firstOrFail();
+        $this->assertSame('08031234567', $user->phone);
+        $this->assertSame($location->id, $user->location_id);
+        $this->assertNull($user->allergens_prompted_at);
+
+        $this->actingAs($user)->get(route('home'))
+            ->assertOk()
+            ->assertSee('Any allergens to avoid?')
+            ->assertSee(route('account.allergens'), false);
+        $this->actingAs($user)->get('/onboarding')->assertNotFound();
+    }
+
+    public function test_allergen_prompt_saves_a_no_and_a_yes(): void
+    {
+        $this->seed(PlatformSeeder::class);
+        $this->get(route('home'))->assertOk()->assertDontSee('Any allergens to avoid?');
+        $tomi = User::query()->where('email', 'tomi@somethinglight.test')->firstOrFail();
+        $this->actingAs($tomi)->get(route('home'))->assertDontSee('Any allergens to avoid?');
+
+        $user = User::factory()->create(['allergens_prompted_at' => null, 'onboarded_at' => null]);
+        $peanuts = Allergen::query()->where('name', 'Peanuts')->firstOrFail();
+
+        $this->actingAs($user)->post(route('account.allergens.skip'))
+            ->assertRedirect(route('home'));
+        $user->refresh();
+        $this->assertNotNull($user->allergens_prompted_at);
+        $this->actingAs($user)->get(route('home'))->assertDontSee('Any allergens to avoid?');
+
+        $again = User::factory()->create(['allergens_prompted_at' => null, 'onboarded_at' => null]);
+        $this->actingAs($again)->get(route('account.allergens'))
+            ->assertOk()
+            ->assertSee('Allergens to avoid')
+            ->assertSee('Peanuts')
+            ->assertDontSee('name="phone"', false);
+        $this->actingAs($again)->post(route('account.allergens.save'), [
+            'allergens' => [$peanuts->id],
+        ])->assertRedirect(route('home'));
+        $this->assertTrue($again->fresh()->allergies->contains($peanuts));
+        $this->actingAs($again)->get(route('home'))->assertDontSee('Any allergens to avoid?');
     }
 
     public function test_menu_suggests_plates_as_the_query_is_typed(): void
@@ -68,6 +147,11 @@ class PlatformFlowTest extends TestCase
 
         $this->get('/menu/suggest?q=zzzz')->assertOk()->assertExactJson([]);
         $this->get('/menu')->assertOk()->assertSee('data-lookup', false);
+        $this->get('/menu/citrus-herb-chicken-jollof-quinoa?goal=cut')
+            ->assertOk()
+            ->assertSee('In this plate')
+            ->assertSee('Chicken breast')
+            ->assertSee('136 g');
         $this->get('/blog/suggest?q=stew')->assertOk()->assertJsonFragment(['name' => 'Why the same stew can be three different meals']);
         $this->get('/faqs/suggest?q=pause')->assertOk()->assertJsonFragment(['detail' => 'Subscriptions']);
         $this->get('/packs/suggest?q=office')->assertOk()->assertJsonFragment(['name' => 'Office Lunch Set']);
@@ -77,6 +161,27 @@ class PlatformFlowTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['name' => 'Citrus herb chicken, jollof quinoa']);
         $this->actingAs($admin)->get('/admin/suggest/unknown?q=chicken')->assertNotFound();
+    }
+
+    public function test_empty_cart_shows_a_basket_and_a_way_to_the_menu(): void
+    {
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('Nothing in the cart yet')
+            ->assertSee('See the menu')
+            ->assertSee('images/empty-cart.jpg', false);
+    }
+
+    public function test_orders_page_shows_an_empty_plate_when_there_are_none(): void
+    {
+        $this->seed(PlatformSeeder::class);
+        $customer = User::query()->where('email', 'tomi@somethinglight.test')->firstOrFail();
+
+        $this->actingAs($customer)->get(route('account.orders'))
+            ->assertOk()
+            ->assertSee('Nothing on the table yet')
+            ->assertSee('See the menu')
+            ->assertSee('images/empty-orders.jpg', false);
     }
 
     public function test_customer_cannot_open_the_office(): void
@@ -147,7 +252,7 @@ class PlatformFlowTest extends TestCase
     {
         $this->seed(PlatformSeeder::class);
         $customer = User::query()->where('email', 'tomi@somethinglight.test')->firstOrFail();
-        $plan = \App\Models\Plan::query()->where('slug', 'midday-plate')->where('schedule_scope', 'weekday')->firstOrFail();
+        $plan = Plan::query()->where('slug', 'midday-plate')->where('schedule_scope', 'weekday')->firstOrFail();
         $location = Location::query()->where('slug', 'maitama')->firstOrFail();
         $stock = Ingredient::query()->sum('on_hand');
 

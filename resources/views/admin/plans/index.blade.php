@@ -14,10 +14,10 @@
         <h2>{{ $plan->name }} · {{ $plan->scopeLabel() }}</h2>
         <label class="choice"><input type="checkbox" name="active" value="1" @checked($plan->active)> On sale</label>
         <div class="field"><label>Description</label><textarea name="description">{{ $plan->description }}</textarea></div>
-        @foreach (['cut','maintain','bulk'] as $goal)
+        @foreach (\App\Support\Catalog::GOALS as $goal => $label)
             <div class="grid-2">
-                <div class="field"><label>{{ $goal }} week</label><input name="prices[{{ $goal }}][week]" value="{{ $plan->prices[$goal]['week'] }}"></div>
-                <div class="field"><label>{{ $goal }} month</label><input name="prices[{{ $goal }}][month]" value="{{ $plan->prices[$goal]['month'] }}"></div>
+                <div class="field"><label>{{ $label }} week</label><input name="prices[{{ $goal }}][week]" value="{{ $plan->prices[$goal]['week'] }}"></div>
+                <div class="field"><label>{{ $label }} month</label><input name="prices[{{ $goal }}][month]" value="{{ $plan->prices[$goal]['month'] }}"></div>
             </div>
         @endforeach
         <button class="btn small">Save</button>

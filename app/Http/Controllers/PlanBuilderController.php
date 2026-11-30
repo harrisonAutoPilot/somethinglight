@@ -21,7 +21,7 @@ class PlanBuilderController extends Controller
 
     public function goal(Request $request): RedirectResponse
     {
-        $data = $request->validate(['goal' => 'required|in:cut,maintain,bulk']);
+        $data = $request->validate(['goal' => 'required|in:'.implode(',', array_keys(Catalog::GOALS))]);
         WeekPlan::setGoal($data['goal']);
 
         return back();

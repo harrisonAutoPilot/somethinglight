@@ -19,9 +19,9 @@
         <div class="field"><label>Discount or partner code</label><input name="discount_code" value="{{ old('discount_code', $code) }}"></div>
         <label class="choice"><input type="radio" name="payment_method" value="card" checked> Card (demo — marks the order paid)</label>
         <label class="choice"><input type="radio" name="payment_method" value="delivery"> Pay on delivery</label>
-        @if (in_array($draft['source'], ['plan','pack','week']))
+        {{-- @if (in_array($draft['source'], ['plan','pack','week']))
             <label class="choice"><input type="checkbox" name="include_snacks" value="1"> Include a snack slot when the kitchen can</label>
-        @endif
+        @endif --}}
         <button class="btn leaf">Place order · @naira($quote['total'])</button>
     </form>
     <aside class="card">

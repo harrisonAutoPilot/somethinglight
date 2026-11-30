@@ -149,6 +149,37 @@ h3 { font-weight: 500; }
 }
 .badge.live { background: #d7ead3; color: var(--forest-deep); }
 .badge.off { background: #f3d5d4; color: var(--zobo-deep); }
+.empty-state {
+    max-width: 28rem;
+    margin: 1.4rem auto 0;
+    text-align: center;
+    padding: 1.4rem 1.4rem 1.8rem;
+}
+.empty-state img {
+    width: min(240px, 78%);
+    height: auto;
+    border-radius: 18px;
+    margin: 0 auto .2rem;
+    display: block;
+}
+.empty-state h2 { margin: .2rem 0 .35rem; }
+.empty-state .btn { margin-top: 1rem; }
+.order-list { display: grid; gap: .7rem; }
+.order-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 1rem;
+    row-gap: .15rem;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+}
+.order-row .meta { grid-column: 1; grid-row: 1 / span 2; }
+.order-row .badge { grid-column: 2; grid-row: 1; justify-self: end; }
+.order-row .price { grid-column: 2; grid-row: 2; justify-self: end; }
+.order-row strong, .order-row .muted { display: block; }
+.order-row:hover { border-color: var(--terracotta); }
 .lookup { display: flex; align-items: stretch; gap: .5rem; margin: .8rem 0 1rem; }
 .lookup-field { position: relative; flex: 1 1 auto; min-width: 0; }
 .lookup .btn { flex: 0 0 auto; white-space: nowrap; border-radius: 12px; }
@@ -179,6 +210,9 @@ input, select, textarea {
 }
 textarea { min-height: 120px; }
 .field { margin-bottom: .9rem; }
+.weight-line { display: flex; gap: .5rem; align-items: center; }
+.weight-line input { flex: 1 1 auto; min-width: 0; }
+.weight-line select { width: 5.5rem; flex: 0 0 auto; }
 .alert { background: #d7ead3; color: var(--forest-deep); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
 .errors { background: #f8e0dc; color: var(--zobo-deep); border-radius: 12px; padding: .8rem 1rem; margin: .8rem 0; }
 .site-footer { border-top: 1px solid var(--line); padding: 2.2rem 0 3rem; color: var(--muted); margin-top: 1rem; }
@@ -188,6 +222,27 @@ textarea { min-height: 120px; }
 .week { display: grid; gap: 1rem; }
 .day-head { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
 .macros { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+.allergen-prompt {
+    position: fixed;
+    z-index: 30;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    top: auto;
+    width: min(20rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: .95rem 1rem;
+    border-radius: 18px;
+    box-shadow: 0 16px 36px rgba(40, 40, 39, .18);
+}
+.allergen-prompt h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+.allergen-prompt p { margin: 0; font-size: .92rem; }
+.allergen-prompt .row { margin-top: .75rem; }
+.ingredient-card { margin-top: 1.2rem; }
+.ingredients { list-style: none; margin: .6rem 0 0; padding: 0; }
+.ingredients li {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding: .55rem 0; border-top: 1px solid var(--line);
+}
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .65rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }

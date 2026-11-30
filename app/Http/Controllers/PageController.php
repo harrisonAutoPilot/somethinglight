@@ -66,7 +66,7 @@ class PageController extends Controller
         $pages = [
             'terms' => ['Terms', 'Orders are a contract for prepared meals. Portions follow the goal you choose. Delivery windows are estimates, and weekend plates leave on Friday.'],
             'privacy' => ['Privacy', 'We keep your account, body quiz, address, and order history so we can cook and deliver. We do not sell that information. Payment card numbers are not stored; the demo checkout only records a reference.'],
-            'cookies' => ['Cookies', 'The site uses a session cookie to keep you signed in and to remember your tray and week builder. That is the cookie required for the shop to work.'],
+            'cookies' => ['Cookies', 'The site uses a session cookie to keep you signed in and to remember your cart and week builder. That is the cookie required for the shop to work.'],
             'refunds' => ['Refunds', 'If a meal arrives damaged or far from what was ordered, tell us the same day and we will replace it or refund that plate. Subscription pauses must be in before 10:00 PM the day before delivery. Partner commissions wait seven days so refunds can be reversed.'],
         ];
         abort_unless(isset($pages[$page]), 404);

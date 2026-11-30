@@ -66,9 +66,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/onboarding', [AccountController::class, 'onboarding'])->name('account.onboarding');
-    Route::post('/onboarding', [AccountController::class, 'saveOnboarding'])->name('account.onboarding.save');
     Route::get('/account', [AccountController::class, 'home'])->name('account.home');
+    Route::get('/account/allergens', [AccountController::class, 'allergens'])->name('account.allergens');
+    Route::post('/account/allergens', [AccountController::class, 'saveAllergens'])->name('account.allergens.save');
+    Route::post('/account/allergens/none', [AccountController::class, 'skipAllergens'])->name('account.allergens.skip');
     Route::get('/account/plan', [AccountController::class, 'plan'])->name('account.plan');
     Route::post('/account/plan/pause', [AccountController::class, 'pause'])->name('account.plan.pause');
     Route::post('/account/plan/resume', [AccountController::class, 'resume'])->name('account.plan.resume');

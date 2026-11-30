@@ -18,6 +18,24 @@
         @if ($meal->allergens->isNotEmpty())
             <p class="muted">Allergens: {{ $meal->allergens->pluck('name')->join(', ') }}</p>
         @endif
+        @if ($meal->ingredients->isNotEmpty())
+            <article class="card ingredient-card">
+                <h3>In this plate</h3>
+                <p class="muted">Amounts for {{ \App\Support\Catalog::GOALS[$goal] ?? $goal }}.</p>
+                <ul class="ingredients">
+                    @foreach ($meal->ingredients as $ingredient)
+                        @php
+                            $amount = (float) $ingredient->pivot->quantity * \App\Support\Catalog::portion($goal);
+                            $shown = rtrim(rtrim(number_format($amount, $amount >= 10 ? 0 : 1), '0'), '.');
+                        @endphp
+                        <li>
+                            <span>{{ $ingredient->name }}</span>
+                            <span class="muted">{{ $shown }} {{ $ingredient->unit }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </article>
+        @endif
     </div>
     <aside class="card">
         <div class="filters">

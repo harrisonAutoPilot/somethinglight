@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
     'name', 'email', 'password', 'role', 'phone', 'gender', 'date_of_birth',
     'weight_kg', 'height_cm', 'activity_level', 'goal', 'health_notes', 'address',
     'location_id', 'referral_code', 'referred_by', 'partner_type', 'partner_status',
-    'bank_name', 'bank_account', 'onboarded_at',
+    'bank_name', 'bank_account', 'onboarded_at', 'allergens_prompted_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -33,6 +33,7 @@ class User extends Authenticatable
             'date_of_birth' => 'date',
             'weight_kg' => 'decimal:2',
             'onboarded_at' => 'datetime',
+            'allergens_prompted_at' => 'datetime',
         ];
     }
 

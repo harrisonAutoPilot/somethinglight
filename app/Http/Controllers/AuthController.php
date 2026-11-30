@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Location;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,9 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'locations' => Location::query()->where('active', true)->orderBy('name')->get(),
+        ]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -44,16 +47,20 @@ class AuthController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
+            'phone' => 'required|string|max:30',
+            'location_id' => 'required|exists:locations,id',
         ]);
         $user = User::query()->create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
+            'phone' => $data['phone'],
+            'location_id' => $data['location_id'],
             'role' => 'customer',
         ]);
         Auth::login($user);
 
-        return redirect()->route('account.onboarding');
+        return redirect()->route('home');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -1,16 +1,21 @@
 @extends('layouts.site')
-@section('title', 'Tray')
+@section('title', 'Cart')
 @section('content')
-<h1>Tray</h1>
+<h1>Cart</h1>
+@if ($lines === [])
+    <article class="card empty-state">
+        <img src="{{ asset('images/empty-cart.jpg') }}" alt="An empty basket and a folded napkin.">
+        <h2>Nothing in the cart yet</h2>
+        <p class="muted">Pick a plate and it will wait here.</p>
+        <a class="btn" href="{{ route('menu.index') }}">See the menu</a>
+    </article>
+@else
 <form method="post" action="{{ route('cart.goal') }}" class="row">
     @csrf
     @foreach (\App\Support\Catalog::GOALS as $key => $label)
         <button class="chip {{ $goal === $key ? 'on' : '' }}" name="goal" value="{{ $key }}">{{ $label }}</button>
     @endforeach
 </form>
-@if ($lines === [])
-    <p>The tray is empty. <a href="{{ route('menu.index') }}">Add a plate</a>.</p>
-@else
     @php $sum = 0; @endphp
     @foreach ($lines as $line)
         @php $sum += $line['line_total']; @endphp

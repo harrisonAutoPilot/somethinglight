@@ -6,6 +6,8 @@ use App\Models\Allergen;
 use App\Models\Location;
 use App\Models\Meal;
 use App\Models\Order;
+use App\Models\User;
+use App\Support\Catalog;
 use App\Support\Money;
 use App\Support\Search;
 use Carbon\Carbon;
@@ -28,37 +30,39 @@ class AccountController extends Controller
         ]);
     }
 
-    public function onboarding(): View
+    public function allergens(): View
     {
-        return view('account.onboarding', [
+        return view('account.allergens', [
             'allergens' => Allergen::query()->orderBy('name')->get(),
-            'locations' => Location::query()->where('active', true)->orderBy('name')->get(),
         ]);
     }
 
-    public function saveOnboarding(Request $request): RedirectResponse
+    public function saveAllergens(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'phone' => 'nullable|string|max:30',
-            'gender' => 'nullable|in:female,male',
-            'date_of_birth' => 'nullable|date|before:-16 years',
-            'weight_kg' => 'nullable|numeric|min:35|max:250',
-            'height_cm' => 'nullable|integer|min:120|max:230',
-            'activity_level' => 'nullable|string|max:40',
-            'goal' => 'nullable|in:cut,maintain,bulk',
-            'health_notes' => 'nullable|string|max:1000',
-            'address' => 'nullable|string|max:255',
-            'location_id' => 'nullable|exists:locations,id',
             'allergens' => 'array',
             'allergens.*' => 'exists:allergens,id',
         ]);
         $user = $request->user();
-        $user->fill(collect($data)->except('allergens')->all());
-        $user->onboarded_at = now();
-        $user->save();
         $user->allergies()->sync($data['allergens'] ?? []);
+        $this->markAllergensPrompted($user);
 
-        return redirect()->route('account.home')->with('status', 'Your profile is set. The kitchen will avoid the allergens you marked.');
+        return redirect()->route('home')->with('status', 'The kitchen will avoid the allergens you marked.');
+    }
+
+    public function skipAllergens(Request $request): RedirectResponse
+    {
+        $this->markAllergensPrompted($request->user());
+
+        return redirect()->route('home');
+    }
+
+    private function markAllergensPrompted(User $user): void
+    {
+        $user->forceFill([
+            'allergens_prompted_at' => now(),
+            'onboarded_at' => $user->onboarded_at ?? now(),
+        ])->save();
     }
 
     public function plan(): View
@@ -181,7 +185,7 @@ class AccountController extends Controller
             'address' => 'nullable|string|max:255',
             'location_id' => 'nullable|exists:locations,id',
             'health_notes' => 'nullable|string|max:1000',
-            'goal' => 'nullable|in:cut,maintain,bulk',
+            'goal' => 'nullable|in:'.implode(',', array_keys(Catalog::GOALS)),
             'allergens' => 'array',
             'allergens.*' => 'exists:allergens,id',
         ]);

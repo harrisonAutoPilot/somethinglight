@@ -14,9 +14,9 @@
     <div class="hero-card">
         <div>
             <div class="badge hero-kicker">No guilt here</div>
-            <h2>Three sizes, one recipe.</h2>
+            <h2>Two sizes, one recipe.</h2>
         </div>
-        <p>The smaller plate, the steady plate, and the larger plate. Same dish. Price and macros follow the size you pick.</p>
+        <p>Something Light is the smaller plate. Something Just Right is the steady one. Same dish. Price and macros follow the size you pick.</p>
     </div>
 </section>
 
@@ -24,7 +24,7 @@
     <h2>How a week starts</h2>
     <div class="grid-3" style="margin-top:1rem">
         <article class="card"><h3>1. Quiz</h3><p class="muted">Weight, height, age, and how you move. We count a daily target and point at a plan. You eat.</p></article>
-        <article class="card"><h3>2. Plates</h3><p class="muted">Start from a pack we already filled, or pick breakfast, lunch, dinner, and snacks day by day.</p></article>
+        <article class="card"><h3>2. Plates</h3><p class="muted">Start from a pack we already filled, or pick breakfast, lunch, and dinner day by day.</p></article>
         <article class="card"><h3>3. Door</h3><p class="muted">Delivery across Abuja, or pickup. Pause before 10:00 PM the night before if the week changes.</p></article>
     </div>
 </section>
@@ -81,4 +81,20 @@
     <p><a href="{{ route('faq') }}">All questions</a></p>
 </section>
 @endif
+
+@auth
+    @if (! auth()->user()->allergens_prompted_at)
+        <aside class="card allergen-prompt" role="dialog" aria-labelledby="allergen-prompt-title">
+            <h2 id="allergen-prompt-title">Any allergens to avoid?</h2>
+            <p class="muted">Tell the kitchen and those plates stay off your week. This is not a medical plan.</p>
+            <div class="row">
+                <a class="btn small" href="{{ route('account.allergens') }}">Yes</a>
+                <form method="post" action="{{ route('account.allergens.skip') }}">
+                    @csrf
+                    <button class="btn small secondary" type="submit">No</button>
+                </form>
+            </div>
+        </aside>
+    @endif
+@endauth
 @endsection

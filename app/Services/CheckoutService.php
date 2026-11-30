@@ -256,6 +256,9 @@ class CheckoutService
                 continue;
             }
             foreach ($state['slots'][$day] ?? [] as $type => $mealId) {
+                if (! isset(Catalog::MEAL_TYPES[$type])) {
+                    continue;
+                }
                 $meal = $meals->get($mealId);
                 if (! $meal) {
                     continue;
@@ -288,7 +291,7 @@ class CheckoutService
         $lines = [];
         foreach ($schedule->days as $day) {
             foreach ($day->items as $item) {
-                if (! $item->meal) {
+                if (! $item->meal || ! isset(Catalog::MEAL_TYPES[$item->meal_type])) {
                     continue;
                 }
                 $nutrition = $item->meal->nutritionFor($goal);
@@ -319,7 +322,7 @@ class CheckoutService
 
         return [[
             'meal' => null,
-            'name' => $plan->name.' · '.$plan->scopeLabel().' · '.Catalog::GOALS[$goal],
+            'name' => $plan->name.' · '.$plan->scopeLabel().' · '.(Catalog::GOALS[$goal] ?? $goal),
             'meal_type' => null,
             'day' => null,
             'goal' => $goal,
@@ -349,7 +352,7 @@ class CheckoutService
             $dayModel = $schedule->days()->create(['day' => $day, 'sort' => $index]);
             $sort = 0;
             foreach ($slots as $type => $mealId) {
-                if (! $mealId) {
+                if (! $mealId || ! isset(Catalog::MEAL_TYPES[$type])) {
                     continue;
                 }
                 $dayModel->items()->create([

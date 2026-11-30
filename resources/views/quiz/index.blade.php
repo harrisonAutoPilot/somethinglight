@@ -16,7 +16,16 @@
     <div class="card" data-step="2" hidden>
         <h2>Body</h2>
         <div class="grid-2">
-            <div class="field"><label>Weight (kg)</label><input name="weight_kg" type="number" step="0.1" required value="{{ old('weight_kg') }}"></div>
+            <div class="field">
+                <label for="weight" id="weight-label">Weight ({{ old('weight_unit', 'lb') }})</label>
+                <div class="weight-line">
+                    <input id="weight" name="weight" type="number" step="0.1" min="1" required value="{{ old('weight', old('weight_kg')) }}">
+                    <select name="weight_unit" aria-label="Weight unit">
+                        <option value="lb" @selected(old('weight_unit', 'lb') === 'lb')>lb</option>
+                        <option value="kg" @selected(old('weight_unit') === 'kg')>kg</option>
+                    </select>
+                </div>
+            </div>
             <div class="field"><label>Date of birth</label><input name="date_of_birth" type="date" required value="{{ old('date_of_birth') }}"></div>
             <div class="field"><label>Height (ft)</label><input name="height_ft" type="number" min="4" max="7" required value="{{ old('height_ft', 5) }}"></div>
             <div class="field"><label>Height (in)</label><input name="height_in" type="number" min="0" max="11" value="{{ old('height_in', 7) }}"></div>
@@ -46,6 +55,11 @@
 </form>
 <script>
 const form = document.getElementById('quiz');
+const weightUnit = form.querySelector('[name="weight_unit"]');
+const weightLabel = document.getElementById('weight-label');
+weightUnit.addEventListener('change', () => {
+    weightLabel.textContent = 'Weight (' + weightUnit.value + ')';
+});
 const cards = [...form.querySelectorAll('[data-step]')];
 let step = 0;
 
@@ -92,13 +106,30 @@ form.querySelectorAll('[data-prev]').forEach(button => {
     button.addEventListener('click', () => show(step - 1));
 });
 
+function firstInvalidStep() {
+    if (!goalsOk()) {
+        return 0;
+    }
+    for (let index = 1; index < cards.length - 1; index++) {
+        for (const field of cards[index].querySelectorAll('input, select, textarea')) {
+            if (!field.checkValidity()) {
+                return index;
+            }
+        }
+    }
+    return -1;
+}
+
 form.querySelectorAll('button[name="intent"]').forEach(button => {
     button.addEventListener('click', (event) => {
-        cards.forEach(card => { card.hidden = false; });
-        if (!goalsOk()) {
-            event.preventDefault();
-            show(0);
+        const invalid = firstInvalidStep();
+        if (invalid < 0) {
+            return;
         }
+        event.preventDefault();
+        show(invalid);
+        const field = [...cards[invalid].querySelectorAll('input, select, textarea')].find((item) => !item.checkValidity());
+        field?.reportValidity();
     });
 });
 

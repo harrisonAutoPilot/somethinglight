@@ -25,6 +25,7 @@ class MenuController extends Controller
         $search = Search::term($request);
 
         $meals = Meal::query()
+            ->whereIn('meal_type', array_keys(Catalog::MEAL_TYPES))
             ->with('allergens')
             ->when($search !== '', function ($query) use ($search) {
                 $like = Search::like($search);
@@ -53,6 +54,7 @@ class MenuController extends Controller
         $like = Search::like($search);
 
         $meals = Meal::query()
+            ->whereIn('meal_type', array_keys(Catalog::MEAL_TYPES))
             ->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('description', 'like', $like))
             ->orderBy('name')
             ->limit(8)
@@ -70,11 +72,12 @@ class MenuController extends Controller
 
     public function show(Meal $meal, Request $request): View
     {
+        abort_unless(isset(Catalog::MEAL_TYPES[$meal->meal_type]), 404);
         $goal = $request->string('goal')->toString() ?: 'cut';
         if (! isset(Catalog::GOALS[$goal])) {
             $goal = 'cut';
         }
-        $meal->load('allergens', 'ingredients');
+        $meal->load(['allergens', 'ingredients' => fn ($query) => $query->orderBy('name')]);
         $related = Meal::query()
             ->where('meal_type', $meal->meal_type)
             ->whereKeyNot($meal->id)
@@ -86,8 +89,9 @@ class MenuController extends Controller
 
     public function add(Request $request, Meal $meal): RedirectResponse
     {
+        abort_unless(isset(Catalog::MEAL_TYPES[$meal->meal_type]), 404);
         $data = $request->validate([
-            'goal' => 'required|in:cut,maintain,bulk',
+            'goal' => 'required|in:'.implode(',', array_keys(Catalog::GOALS)),
             'same_day' => 'nullable|boolean',
             'qty' => 'nullable|integer|min:1|max:10',
         ]);
@@ -100,6 +104,6 @@ class MenuController extends Controller
         }
         Tray::add($meal, $data['goal'], $sameDay, (int) ($data['qty'] ?? 1));
 
-        return back()->with('status', $meal->name.' is in your tray.');
+        return back()->with('status', $meal->name.' is in your cart.');
     }
 }

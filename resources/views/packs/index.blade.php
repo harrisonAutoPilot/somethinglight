@@ -13,7 +13,7 @@
 <div class="grid-2">
     @foreach ($packs as $pack)
         <a class="card" href="{{ route('packs.show', $pack) }}" style="text-decoration:none">
-            <span class="badge">{{ \App\Support\Catalog::GOALS[$pack->goal] }} · {{ $pack->days->count() }} days</span>
+            <span class="badge">{{ \App\Support\Catalog::GOALS[$pack->goal] ?? $pack->goal }} · {{ $pack->days->count() }} days</span>
             <h2>{{ $pack->name }}</h2>
             <p class="muted">{{ $pack->description }}</p>
         </a>

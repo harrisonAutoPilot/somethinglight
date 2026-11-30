@@ -41,7 +41,7 @@
         <label class="choice"><input type="checkbox" name="allergens[]" value="{{ $allergen->id }}" @checked(in_array($allergen->id, $selected, true))> {{ $allergen->name }}</label>
     @endforeach
     <h3>Recipe (maintain portion)</h3>
-    <p class="muted">Cut draws 85% of this. Bulk draws 115%. That is what leaves inventory.</p>
+    <p class="muted">Something Light draws 85% of this. Something Just Right is the recipe as written. That is what leaves inventory.</p>
     @php $rows = $meal->exists ? $meal->ingredients : collect(); @endphp
     @for ($i = 0; $i < 8; $i++)
         @php $row = $rows[$i] ?? null; @endphp
