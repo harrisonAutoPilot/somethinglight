@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <title>Something Light — {{ number_format($quiz->calorie_target) }} kcal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@380;650&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,380;9..144,500&family=Plus+Jakarta+Sans:wght@400;600&family=Shantell+Sans:wght@500&display=swap" rel="stylesheet">
     <style>
         @@page { size: A4; margin: 0; }
         * { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; background: #f4efe4; }
+        html, body { margin: 0; padding: 0; background: #eee3d0; }
         body {
             padding: 18mm 16mm 16mm;
             print-color-adjust: exact;

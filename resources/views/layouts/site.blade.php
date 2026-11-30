@@ -3,9 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Something Light') — meals portioned to the day</title>
+    <title>@yield('title', 'Something Light') — Eat right. Feel light.</title>
+    <meta name="theme-color" content="#c05f3d">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Outfit:wght@380;520;650&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fraunces:opsz,wght@9..144,380;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shantell+Sans:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/light.css') }}?v={{ filemtime(public_path('css/light.css')) }}">
 </head>
 <body>
@@ -15,7 +18,7 @@
         <div class="banner">Same-day pass is closed. Preorder is still open for the next delivery day.</div>
     @endif
     <header class="wrap site-header">
-        <a class="brand" href="{{ route('home') }}"><span class="mark">sl</span> Something Light</a>
+        <a class="brand" href="{{ route('home') }}"><span class="mark" aria-hidden="true">SL</span><span class="wordmark">Something <em>Light</em></span></a>
         <input id="nav-toggle" class="nav-toggle" type="checkbox">
         <label for="nav-toggle" class="menu-btn">Menu</label>
         <nav class="nav">
@@ -33,7 +36,7 @@
                 <a href="{{ route('account.home') }}">Account</a>
                 <form action="{{ route('logout') }}" method="post">@csrf<button class="btn small secondary">Sign out</button></form>
             @else
-                <a class="btn small leaf" href="{{ route('login') }}">Sign in</a>
+                <a class="btn small zobo" href="{{ route('login') }}">Sign in</a>
             @endauth
         </nav>
     </header>
@@ -53,12 +56,12 @@
     <footer class="site-footer">
         <div class="wrap cols">
             <div>
-                <strong>Something Light</strong>
-                <p>Prepared plates for Abuja, sized as cut, maintain, or bulk. Same recipe. Different amount. A price you can see.</p>
+                <span class="wordmark">Something <em>Light</em></span>
+                <p>Wholesome Nigerian plates for Abuja. You eat, we count. Same recipe, three easy sizes, and no lecture with the meal.</p>
             </div>
             <div>
                 <a href="{{ route('menu.index') }}">Menu</a><br>
-                <a href="{{ route('quiz.create') }}">Calorie quiz</a><br>
+                <a href="{{ route('quiz.create') }}">You eat, we count</a><br>
                 <a href="{{ route('faq') }}">FAQs</a>
             </div>
             <div>

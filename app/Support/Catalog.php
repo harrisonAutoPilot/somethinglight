@@ -11,9 +11,9 @@ class Catalog
     ];
 
     public const GOAL_NOTES = [
-        'cut' => 'A smaller plate and a calorie deficit.',
-        'maintain' => 'A steady plate for the weight you want to keep.',
-        'bulk' => 'A larger plate when you are building.',
+        'cut' => 'The smaller plate. Same dish, a little less.',
+        'maintain' => 'The steady plate, for an easy week.',
+        'bulk' => 'The larger plate, when the day asks for more.',
     ];
 
     public const MEAL_TYPES = [

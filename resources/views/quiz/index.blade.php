@@ -1,7 +1,7 @@
 @extends('layouts.site')
 @section('title', 'Body quiz')
 @section('content')
-<h1>What should today add up to?</h1>
+<h1>You eat. We count.</h1>
 <p class="lede">Three short steps. Then view the result here, or download the same report as a PDF.</p>
 <form method="post" action="{{ route('quiz.store') }}" id="quiz">
     @csrf

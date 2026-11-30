@@ -4,13 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Office') — Something Light</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@380;560&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#315331">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fraunces:opsz,wght@9..144,380;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shantell+Sans:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/light.css') }}?v={{ filemtime(public_path('css/light.css')) }}">
 </head>
 <body>
 <div class="admin">
     <aside class="side">
-        <a class="brand" href="{{ route('admin.dashboard') }}"><span class="mark">sl</span> Office</a>
+        <a class="brand" href="{{ route('admin.dashboard') }}"><span class="mark" aria-hidden="true">SL</span><span class="wordmark">Office</span></a>
         <a href="{{ route('admin.dashboard') }}">Overview</a>
         <a href="{{ route('admin.kitchen') }}">Kitchen today</a>
         <a href="{{ route('admin.orders.index') }}">Orders</a>

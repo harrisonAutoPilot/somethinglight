@@ -2,7 +2,7 @@
 @section('title', 'Menu')
 @section('content')
 <h1>Menu</h1>
-<p class="lede">Pick a goal tier. Every card updates its calories, protein, and price.</p>
+<p class="lede">Pick a size. Every card updates its calories, protein, and price. Same recipe either way.</p>
 @include('partials.lookup', [
     'action' => route('menu.index'),
     'suggest' => route('menu.suggest'),
