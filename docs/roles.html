@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Something Light — Who can do what</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Outfit:wght@380;520;650&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1914;
+    --cream: #f4efe4;
+    --paper: #fffdf8;
+    --leaf: #1f6a45;
+    --deep: #143d28;
+    --gold: #e3a322;
+    --clay: #c45132;
+    --line: #e4dccb;
+    --muted: #6f685d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #d9d2c4; }
+  body { font-family: "Outfit", "Avenir Next", sans-serif; color: var(--ink); }
+  @page { size: A4; margin: 0; }
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  h1, h2, h3, .serif { font-family: "Fraunces", Georgia, serif; font-weight: 560; letter-spacing: -.03em; line-height: 1.02; margin: 0; }
+  p { margin: 0; }
+  .pad { padding: 16mm 16mm 18mm; height: 100%; position: relative; }
+
+  .cover { background: var(--deep); color: #f6f1e6; }
+  .cover .mark {
+    width: 18mm; height: 18mm; border-radius: 50%;
+    background: var(--leaf); color: white;
+    display: grid; place-items: center;
+    font-family: "Fraunces", Georgia, serif; font-size: 18px;
+  }
+  .eyebrow {
+    letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 650;
+  }
+  .cover h1 { font-size: 68px; max-width: 160mm; margin-top: 18mm; color: #f7f3ea; }
+  .cover .lede { margin-top: 8mm; font-size: 18px; max-width: 130mm; line-height: 1.45; color: #e7dfd0; }
+  .pills { display: flex; gap: 3mm; margin-top: 14mm; }
+  .pill {
+    border: 1px solid rgba(246,241,230,.35); border-radius: 999px;
+    padding: 2.4mm 5mm; font-size: 13px;
+  }
+  .cover-foot {
+    position: absolute; left: 16mm; right: 16mm; bottom: 14mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    color: #d9d0c0; font-size: 12px;
+  }
+  .blob {
+    position: absolute; right: -30mm; bottom: -36mm;
+    width: 120mm; height: 120mm; border-radius: 50%;
+    background: rgba(255,255,255,.06);
+  }
+  .blob.small { width: 58mm; height: 58mm; right: 28mm; bottom: 42mm; background: rgba(227,163,34,.18); }
+
+  .kicker { color: var(--leaf); letter-spacing: .16em; text-transform: uppercase; font-size: 11px; font-weight: 650; }
+  .sheet h2 { font-size: 40px; margin: 3mm 0 4mm; }
+  .intro { font-size: 15px; line-height: 1.45; max-width: 165mm; color: #3c3832; }
+
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-top: 8mm; }
+  .role {
+    background: var(--paper); border-radius: 6mm; overflow: hidden;
+    border: 1px solid var(--line);
+    display: flex; flex-direction: column;
+  }
+  .role header { padding: 6mm 5mm 5mm; color: white; min-height: 38mm; }
+  .role header strong { display: block; font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 560; margin-top: 2mm; }
+  .role header span { font-size: 12px; opacity: .85; }
+  .role.office header { background: var(--deep); }
+  .role.customer header { background: var(--leaf); }
+  .role.creator header { background: #8a5a12; }
+  .role ul { list-style: none; margin: 0; padding: 5mm 5mm 6mm; }
+  .role li { font-size: 12.5px; line-height: 1.35; padding: 2.2mm 0; border-bottom: 1px solid var(--line); }
+  .role li:last-child { border-bottom: 0; }
+
+  .band { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+  .band h2 { font-size: 36px; }
+  .tag {
+    background: var(--ink); color: var(--cream); border-radius: 999px;
+    padding: 1.6mm 4mm; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .tag.leaf { background: var(--leaf); }
+  .tag.gold { background: var(--gold); color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-top: 6mm; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 4.5mm;
+    padding: 4.5mm 5mm 5mm;
+  }
+  .card h3 { font-size: 18px; margin-bottom: 2mm; }
+  .card ol { margin: 0; padding-left: 4.5mm; }
+  .card li { font-size: 12.2px; line-height: 1.38; margin: 1.1mm 0; }
+  .wide { grid-column: 1 / -1; }
+
+  .note {
+    margin-top: 4mm; background: #efe6d4; border-radius: 4mm; padding: 4mm 5mm;
+    font-size: 12.5px; line-height: 1.4;
+  }
+
+  .foot {
+    position: absolute; left: 16mm; right: 16mm; bottom: 8mm;
+    display: flex; justify-content: space-between;
+    font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+  .cover .foot { display: none; }
+  .contents { position: absolute; left: 16mm; bottom: 32mm; width: 118mm; }
+  .contents .row { display: flex; gap: 4mm; margin-top: 3.2mm; align-items: baseline; color: #efe8da; font-size: 14.5px; }
+  .contents b { font-family: "Fraunces", Georgia, serif; font-weight: 560; color: #e3a322; font-size: 16px; min-width: 8mm; }
+  .land { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-top: 6mm; }
+  .land div { border-top: 2px solid var(--ink); padding-top: 3mm; }
+  .land div:nth-child(2) { border-color: var(--leaf); }
+  .land div:nth-child(3) { border-color: var(--gold); }
+  .land b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 16px; font-weight: 560; margin-bottom: 1.5mm; }
+  .land p { font-size: 12.5px; line-height: 1.4; color: #3c3832; }
+  .card li { font-size: 13px; line-height: 1.42; margin: 1.5mm 0; }
+  .card { padding: 5.5mm 5.5mm 6mm; }
+  .card h3 { font-size: 19px; }
+
+  .flow { display: grid; grid-template-columns: 1fr 8mm 1fr 8mm 1fr; align-items: stretch; gap: 0; margin-top: 6mm; }
+  .step {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 4.5mm; padding: 4.5mm;
+  }
+  .step b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 16px; font-weight: 560; margin-bottom: 1.5mm; }
+  .step p { font-size: 12px; line-height: 1.35; color: #3c3832; }
+  .arrow { display: grid; place-items: center; color: var(--leaf); font-size: 18px; }
+
+  .stops { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-top: 6mm; }
+  .stop { border-top: 3px solid var(--ink); padding-top: 3mm; }
+  .stop.leaf { border-color: var(--leaf); }
+  .stop.gold { border-color: var(--gold); }
+  .stop h3 { font-size: 16px; margin-bottom: 2mm; }
+  .stop li { font-size: 12px; line-height: 1.35; margin: 1.2mm 0 1.2mm 4mm; }
+</style>
+</head>
+<body>
+
+<section class="sheet cover">
+  <div class="blob"></div>
+  <div class="blob small"></div>
+  <div class="pad">
+    <div class="mark">sl</div>
+    <p class="eyebrow" style="margin-top:14mm">Something Light · Abuja</p>
+    <h1>Who can do what.</h1>
+    <p class="lede">A guide to the three roles on the platform: the kitchen office, a customer, and an approved creator partner.</p>
+    <div class="pills">
+      <div class="pill">Office</div>
+      <div class="pill">Customer</div>
+      <div class="pill">Approved creator</div>
+    </div>
+    <div class="contents">
+      <p class="eyebrow">Inside</p>
+      <div class="row"><b>01</b><span>Office — the day, the menu, the stock, the payouts</span></div>
+      <div class="row"><b>02</b><span>Customer — the menu, a plan, and their own orders</span></div>
+      <div class="row"><b>03</b><span>Approved creator — a code, then a Friday</span></div>
+    </div>
+    <div class="cover-foot">
+      <div>Roles on the live shop</div>
+      <div>November 2026</div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <p class="kicker">At a glance</p>
+    <h2>Three doors, one kitchen.</h2>
+    <p class="intro">The same plates, prices, and stock sit behind every login. The role decides which door opens. A customer cooks nothing and sees only their own week. An approved creator shops like a customer and also carries a code. The office runs the menu, the stock, and the payouts.</p>
+    <div class="trio">
+      <article class="role office">
+        <header>
+          <span>Role</span>
+          <strong>Office</strong>
+        </header>
+        <ul>
+          <li>See the day’s orders and the kitchen tally.</li>
+          <li>Publish meals, recipes, packs, and plans.</li>
+          <li>Receive stock, count it, and record waste.</li>
+          <li>Move an order from paid to delivered, or cancel it.</li>
+          <li>Approve creators and pay them on Friday.</li>
+          <li>Edit areas, allergens, discounts, questions, and the journal.</li>
+          <li>Open or close the same-day pass.</li>
+        </ul>
+      </article>
+      <article class="role customer">
+        <header>
+          <span>Role</span>
+          <strong>Customer</strong>
+        </header>
+        <ul>
+          <li>Browse the menu in Cut, Maintain, or Bulk.</li>
+          <li>Take the body quiz and read a calorie target.</li>
+          <li>Start from a pack or build a week plate by plate.</li>
+          <li>Subscribe to a plan, or order from the tray.</li>
+          <li>Choose delivery or pickup, and pay now or on arrival.</li>
+          <li>Pause a plan before 10:00 PM, and blacklist a plate.</li>
+          <li>Keep an address, allergens, and an order history.</li>
+        </ul>
+      </article>
+      <article class="role creator">
+        <header>
+          <span>Role</span>
+          <strong>Approved creator</strong>
+        </header>
+        <ul>
+          <li>Do everything a customer can do.</li>
+          <li>See a personal code on the account page.</li>
+          <li>Give customers 10% off the meal subtotal.</li>
+          <li>Earn 10% of what those customers pay for meals.</li>
+          <li>Wait seven days before an earning can be paid.</li>
+          <li>Receive Friday payouts to the bank on the application.</li>
+          <li>Stay out of the office, the stock, and other people’s orders.</li>
+        </ul>
+      </article>
+    </div>
+    <div class="land">
+      <div>
+        <b>Where the office lands</b>
+        <p>Sign-in opens the kitchen tools. From there they can step back into the shop and order as themselves.</p>
+      </div>
+      <div>
+        <b>Where a customer lands</b>
+        <p>Sign-in opens their account: the plan, the orders, the blacklist, and the address the kitchen delivers to.</p>
+      </div>
+      <div>
+        <b>Where a creator lands</b>
+        <p>The same account as a customer. Once approved, the code is printed on that page. The office link is not.</p>
+      </div>
+    </div>
+    <div class="foot"><span>Something Light</span><span>02</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <div class="band">
+      <div>
+        <p class="kicker">Office</p>
+        <h2>The kitchen and the menu.</h2>
+      </div>
+      <div class="tag">Admin only</div>
+    </div>
+    <p class="intro" style="margin-top:3mm">Signing in with the office role opens the tools at /admin. A customer or a creator who tries that address is turned away.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>The day</h3>
+        <ol>
+          <li>Read today’s order count, paid volume, active plans, and customers.</li>
+          <li>See which ingredients sit at or under their reorder point.</li>
+          <li>Open the kitchen tally for plates dated today, with same-day orders listed first.</li>
+          <li>Search orders by number, name, or email, and filter by status.</li>
+          <li>Mark an order paid, preparing, out for delivery, or delivered.</li>
+          <li>Cancel an order. Stock that was already drawn goes back.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Meals</h3>
+        <ol>
+          <li>Create, edit, and remove a plate, with a photo if one is uploaded.</li>
+          <li>Set a price and the calories, protein, carbohydrate, fat, and fibre for Cut, Maintain, and Bulk.</li>
+          <li>Tag a plate, and mark it new, a house favourite, a chef special, an add-on, or sold out.</li>
+          <li>Attach allergens and a recipe. The recipe quantity is the Maintain portion.</li>
+          <li>Turn same-day on and set how many portions are already prepared.</li>
+          <li>A plate inside a schedule cannot be deleted until it is removed there.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Stock</h3>
+        <ol>
+          <li>Add an ingredient with a unit, a reorder point, and a cost.</li>
+          <li>Receive a delivery, set the counted amount, or record waste.</li>
+          <li>Read the movement log: who changed the count, and what the balance became.</li>
+          <li>A paid meal order consumes the recipe. Cut uses 85%. Bulk uses 115%.</li>
+          <li>A same-day order also reduces the prepared-portion count on the meal.</li>
+          <li>A plan subscription does not draw ingredients, because no plates have been chosen yet.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Packs and schedules</h3>
+        <ol>
+          <li>Build a week: breakfast, lunch, dinner, and snack, day by day.</li>
+          <li>Publish it as a pack, feature it on the home page, or keep it private.</li>
+          <li>Set the goal tier and the calorie band the pack is aimed at.</li>
+          <li>Hide a schedule from the shop without deleting the meals inside it.</li>
+        </ol>
+      </article>
+    </div>
+    <div class="foot"><span>Something Light · Office</span><span>03</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <div class="band">
+      <div>
+        <p class="kicker">Office</p>
+        <h2>People, money, and the public site.</h2>
+      </div>
+      <div class="tag">Admin only</div>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <h3>People</h3>
+        <ol>
+          <li>Search customers, partners, and the office accounts.</li>
+          <li>Open a person and read their address, allergens, plans, and orders.</li>
+          <li>Review every subscription: plan, goal, status, and dates.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Partners and payouts</h3>
+        <ol>
+          <li>Approve a creator. That creates their 10% code from the referral code.</li>
+          <li>Reject an application that is still pending.</li>
+          <li>Release earnings once the seven-day hold has passed.</li>
+          <li>Run the Friday payout. Available earnings are marked paid.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Plans and places</h3>
+        <ol>
+          <li>Change plan copy, turn a plan on or off, and edit week and month prices for each goal.</li>
+          <li>Add a delivery area and set its fee. Pickup stays free.</li>
+          <li>Pause an area so it drops off checkout.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>Words on the site</h3>
+        <ol>
+          <li>Add allergens, discount codes, and questions.</li>
+          <li>Write, draft, or publish a journal post.</li>
+          <li>Set the banner and open or close the same-day pass.</li>
+          <li>Search any of these lists and jump to the matching record.</li>
+        </ol>
+      </article>
+      <article class="card wide">
+        <h3>What the office does with an order</h3>
+        <ol>
+          <li>A card payment in the shop is already marked paid, and the ingredient stock is committed at that moment.</li>
+          <li>Pay on delivery stays pending until the office marks it paid. Stock is drawn then.</li>
+          <li>Moving a paid order to preparing or delivered does not draw the stock a second time.</li>
+          <li>Cancelling restores both the ingredients and any same-day portions.</li>
+        </ol>
+      </article>
+    </div>
+    <div class="foot"><span>Something Light · Office</span><span>04</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <div class="band">
+      <div>
+        <p class="kicker">Customer</p>
+        <h2>A week, sized to the day.</h2>
+      </div>
+      <div class="tag leaf">Signed-in shopper</div>
+    </div>
+    <p class="intro" style="margin-top:3mm">Anyone can look, take the body quiz, and see a calorie target. Ordering and the account require a sign-in.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>Before an account</h3>
+        <ol>
+          <li>Read the home page, the menu, packs, plans, the journal, questions, and the legal pages.</li>
+          <li>Switch a plate between Cut, Maintain, and Bulk and watch the price and macros change.</li>
+          <li>Search the menu, the journal, the questions, and the packs, with suggestions as you type.</li>
+          <li>Take the body quiz. It estimates a daily calorie target and points at a weekday plan.</li>
+          <li>Build a week in the browser, and apply to become a creator or a professional.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>The account</h3>
+        <ol>
+          <li>Save a phone, a goal, an area, an address, health notes, and allergens.</li>
+          <li>See the active plan, or the paused one, with the plates on its schedule.</li>
+          <li>Pause before 10:00 PM and name the day it should resume. After 10:00 PM the next cook is locked.</li>
+          <li>Resume a paused plan.</li>
+          <li>Blacklist plates so they are not assigned on a future week.</li>
+          <li>Search and open only their own orders.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>How a week is bought</h3>
+        <ol>
+          <li>Add plates to a tray, as a preorder or for today when the pass is open and portions are ready.</li>
+          <li>Load a public pack into the week builder and swap any slot.</li>
+          <li>Subscribe to Midday Plate, Two Plate, or Full Day, on weekdays or every day, for a week or a month.</li>
+          <li>Check out for delivery in a listed area, or for free pickup.</li>
+          <li>Pay by demo card, which marks the order paid, or pay on delivery, which leaves it pending.</li>
+          <li>Use a discount or partner code on the meal subtotal.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>What the kitchen will honour</h3>
+        <ol>
+          <li>Cut, Maintain, and Bulk are three amounts of the same recipe, with three prices.</li>
+          <li>Same-day is only offered when the pass is open and that plate still has prepared portions.</li>
+          <li>Weekend plates leave on Friday.</li>
+          <li>A plan fee does not consume ingredient stock. A tray, a pack, or a built week does, once it is paid.</li>
+        </ol>
+      </article>
+    </div>
+    <div class="foot"><span>Something Light · Customer</span><span>05</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <div class="band">
+      <div>
+        <p class="kicker">Approved creator</p>
+        <h2>A code, then a Friday.</h2>
+      </div>
+      <div class="tag gold">Partner</div>
+    </div>
+    <p class="intro" style="margin-top:3mm">An approved creator is a customer with a public code. The shop, the tray, the plans, and the account all work the same way. The extra rights are the discount and the earning.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>How approval happens</h3>
+        <ol>
+          <li>The creator applies with a name, email, password, and optional bank details.</li>
+          <li>The application sits as pending. The office approves or rejects it.</li>
+          <li>Approval turns their referral code into a live 10% discount.</li>
+          <li>Until that approval, the code does not take money off an order and does not earn.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>What they can see</h3>
+        <ol>
+          <li>Their own account, orders, plan, blacklist, and profile.</li>
+          <li>The application status, and, once approved, the code itself.</li>
+          <li>The same public shop everyone else can browse.</li>
+          <li>They sign in through the same door as a customer. The office link is not offered.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>What the code does</h3>
+        <ol>
+          <li>A customer types the code at checkout.</li>
+          <li>It takes 10% off the meal subtotal. Delivery is unchanged.</li>
+          <li>The creator earns 10% of what the customer pays for the meals, after that discount.</li>
+          <li>The earning is tied to that order.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h3>When the money moves</h3>
+        <ol>
+          <li>The earning stays pending for seven days, so a refund can be reversed first.</li>
+          <li>The office releases earnings whose hold date has arrived.</li>
+          <li>The Friday payout pays whatever is available, to the bank name and account on the application.</li>
+          <li>The creator does not run the payout. The office does.</li>
+        </ol>
+      </article>
+      <article class="card wide">
+        <h3>The same person, two hats</h3>
+        <ol>
+          <li>They can order for themselves, pause a plan, and blacklist a plate, exactly as a customer would.</li>
+          <li>Their own order only earns them money if that order uses their approved code.</li>
+          <li>They cannot see another customer’s address, another creator’s earnings, the ingredient counts, or the kitchen tally.</li>
+        </ol>
+      </article>
+    </div>
+    <div class="foot"><span>Something Light · Approved creator</span><span>06</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="pad">
+    <p class="kicker">Where the roles meet</p>
+    <h2>One order, three hands.</h2>
+    <p class="intro">A plate only leaves the kitchen when these three have each done their part. The customer chooses. The creator, if a code is used, is recorded. The office cooks, delivers, and pays.</p>
+    <div class="flow">
+      <div class="step">
+        <b>1 · Customer</b>
+        <p>Picks a goal, a plate or a plan, an area, and a way to pay. Can attach a creator’s code.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <b>2 · Creator</b>
+        <p>If the code belongs to an approved creator, 10% comes off the meals and a pending earning is stored for seven days.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <b>3 · Office</b>
+        <p>Sees the order, draws stock when it is paid, cooks the tally, and later releases and pays the earning.</p>
+      </div>
+    </div>
+    <div class="stops">
+      <div class="stop">
+        <h3>Office stops here</h3>
+        <ul>
+          <li>The login opens the kitchen tools. The same person can still open the shop and order, as themselves.</li>
+          <li>That order does not earn the creator’s 10% unless an approved code is used.</li>
+        </ul>
+      </div>
+      <div class="stop leaf">
+        <h3>Customer stops here</h3>
+        <ul>
+          <li>No office, no stock counts, no other people’s orders.</li>
+          <li>No partner payout, and no live discount code of their own.</li>
+        </ul>
+      </div>
+      <div class="stop gold">
+        <h3>Creator stops here</h3>
+        <ul>
+          <li>No approval button, no Friday payout button, no menu editor.</li>
+          <li>A pending or rejected application has no earning.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">Sign-in is shared. The office account lands in the kitchen tools. A customer lands in their account. An approved creator lands in that same account, with the code printed on it. Password reset works for all three.</div>
+    <div class="foot"><span>Something Light · Roles</span><span>07</span></div>
+  </div>
+</section>
+
+</body>
+</html>
