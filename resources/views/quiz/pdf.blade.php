@@ -15,9 +15,11 @@
             -webkit-print-color-adjust: exact;
         }
         @include('quiz.report-css')
-        .report-hero { flex-direction: row; padding: 12mm 11mm 10mm; }
+        .report-hero { padding: 12mm 11mm 10mm; }
+        .report-hero-body { flex-direction: row; align-items: center; }
+        .report-day { padding: .15rem 0 .15rem 8mm; border-left: 1px solid rgba(238, 227, 208, .35); border-top: 0; }
         .report-number { font-size: 58px; }
-        .report-stats { grid-template-columns: repeat(3, 1fr); }
+        .report-stats { grid-template-columns: repeat(2, 1fr); }
         .report-split { grid-template-columns: 1.05fr .95fr; }
         .report-steps li { grid-template-columns: 8mm 1fr auto; break-inside: avoid; page-break-inside: avoid; }
         .report-facts div { grid-template-columns: 28mm 1fr; }

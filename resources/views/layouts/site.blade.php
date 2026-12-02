@@ -11,22 +11,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fraunces:opsz,wght@9..144,380;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shantell+Sans:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/light.css') }}?v={{ filemtime(public_path('css/light.css')) }}">
 </head>
-<body>
-    @if ($sameDayOpen)
-        <div class="banner">{{ $banner }}</div>
-    @else
-        <div class="banner">Same-day pass is closed. Preorder is still open for the next delivery day.</div>
-    @endif
+<body class="@yield('body-class')">
     <header class="wrap site-header">
-        <a class="brand" href="{{ route('home') }}"><span class="mark" aria-hidden="true">SL</span><span class="wordmark">Something <em>Light</em></span></a>
+        <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('images/logo.png') }}?v={{ filemtime(public_path('images/logo.png')) }}" alt="Something Light"></a>
         <input id="nav-toggle" class="nav-toggle" type="checkbox">
         <label for="nav-toggle" class="menu-btn">Menu</label>
         <nav class="nav">
             <a href="{{ route('menu.index') }}">Menu</a>
             <a href="{{ route('quiz.create') }}">Body quiz</a>
-            <a href="{{ route('packs.index') }}">Packs</a>
-            <a href="{{ route('build.index') }}">Build a week</a>
-            <a href="{{ route('plans.index') }}">Plans</a>
+            {{-- <a href="{{ route('packs.index') }}">Packs</a> --}}
+            {{-- <a href="{{ route('build.index') }}">Build a week</a> --}}
+            {{-- <a href="{{ route('plans.index') }}">Plans</a> --}}
             <a href="{{ route('blog.index') }}">Journal</a>
             <a href="{{ route('cart.index') }}">Cart ({{ $cartCount }})</a>
             @auth
@@ -56,7 +51,7 @@
     <footer class="site-footer">
         <div class="wrap cols">
             <div>
-                <span class="wordmark">Something <em>Light</em></span>
+                <img class="brand-logo footer-logo" src="{{ asset('images/logo.png') }}?v={{ filemtime(public_path('images/logo.png')) }}" alt="Something Light">
                 <p>Wholesome Nigerian plates for Abuja. You eat, we count. Same recipe, two sizes, and no lecture with the meal.</p>
             </div>
             <div>

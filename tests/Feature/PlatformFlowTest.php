@@ -54,6 +54,9 @@ class PlatformFlowTest extends TestCase
         $this->get(route('quiz.show', $quiz))
             ->assertOk()
             ->assertSee('1,633')
+            ->assertSee('Breakfast')
+            ->assertSee('544')
+            ->assertSee('545')
             ->assertSee('Download PDF')
             ->assertSee('How this number was made');
     }
@@ -77,6 +80,43 @@ class PlatformFlowTest extends TestCase
         $quiz = BodyQuiz::query()->latest('id')->firstOrFail();
         $this->assertEquals(80, (float) $quiz->weight_kg);
         $this->assertSame(1633, $quiz->calorie_target);
+    }
+
+    public function test_quiz_menu_keeps_plates_at_or_under_each_meal_share(): void
+    {
+        $this->seed(PlatformSeeder::class);
+
+        $quiz = BodyQuiz::query()->create([
+            'email' => null,
+            'goals' => ['lose'],
+            'weight_kg' => 70,
+            'height_ft' => 5,
+            'height_in' => 4,
+            'date_of_birth' => '1992-04-01',
+            'gender' => 'female',
+            'activity_level' => 'sedentary',
+            'bmr' => 1106,
+            'tdee' => 1327,
+            'calorie_target' => 1200,
+            'recommended_goal' => 'cut',
+        ]);
+
+        $this->get(route('quiz.show', $quiz))
+            ->assertOk()
+            ->assertSee(route('quiz.menu', $quiz), false);
+
+        $this->get(route('quiz.menu', $quiz))
+            ->assertOk()
+            ->assertSee('Up to 400 kcal')
+            ->assertSeeInOrder([
+                'Coconut chia breakfast jar',
+                'Millet porridge with fruit',
+            ])
+            ->assertSee('Grilled prawn cucumber plate')
+            ->assertSee('No lunch plate is 400 kcal or under.')
+            ->assertDontSee('Bean cake stack with avocado')
+            ->assertDontSee('Citrus herb chicken, jollof quinoa')
+            ->assertDontSee('Yogurt berry oat cup');
     }
 
     public function test_registration_stores_phone_and_area(): void
@@ -161,6 +201,44 @@ class PlatformFlowTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['name' => 'Citrus herb chicken, jollof quinoa']);
         $this->actingAs($admin)->get('/admin/suggest/unknown?q=chicken')->assertNotFound();
+    }
+
+    public function test_menu_size_buttons_color_the_page(): void
+    {
+        $this->seed(PlatformSeeder::class);
+
+        $this->get(route('menu.index', ['goal' => 'cut']))
+            ->assertOk()
+            ->assertSee('tone-cut', false)
+            ->assertSee('goal-cut', false)
+            ->assertSee('Just Right')
+            ->assertDontSee('Something Just Right')
+            ->assertDontSee('Breads & bakes');
+
+        $this->get(route('menu.index', ['goal' => 'maintain']))
+            ->assertOk()
+            ->assertSee('tone-maintain', false);
+
+        $this->get(route('menu.show', ['meal' => 'citrus-herb-chicken-jollof-quinoa', 'goal' => 'maintain']))
+            ->assertOk()
+            ->assertSee('tone-maintain', false)
+            ->assertSee('goal-maintain', false);
+    }
+
+    public function test_menu_calorie_count_keeps_plates_at_or_under_it(): void
+    {
+        $this->seed(PlatformSeeder::class);
+
+        $this->get(route('menu.index', ['goal' => 'cut', 'kcal' => 400]))
+            ->assertOk()
+            ->assertSee('value="400" checked', false)
+            ->assertSeeInOrder([
+                'Coconut chia breakfast jar',
+                'Millet porridge with fruit',
+                'Grilled prawn cucumber plate',
+            ])
+            ->assertDontSee('Bean cake stack with avocado')
+            ->assertDontSee('Citrus herb chicken, jollof quinoa');
     }
 
     public function test_empty_cart_shows_a_basket_and_a_way_to_the_menu(): void

@@ -1,5 +1,6 @@
 @extends('layouts.site')
 @section('title', $meal->name)
+@section('body-class', 'tone-'.$goal)
 @section('content')
 <p><a href="{{ route('menu.index', ['goal' => $goal]) }}">Back to menu</a></p>
 <div class="split">
@@ -37,10 +38,10 @@
             </article>
         @endif
     </div>
-    <aside class="card">
+    <aside class="card meal-order">
         <div class="filters">
             @foreach (\App\Support\Catalog::GOALS as $key => $label)
-                <a class="chip {{ $goal === $key ? 'on' : '' }}" href="{{ route('menu.show', ['meal' => $meal, 'goal' => $key]) }}">{{ $label }}</a>
+                <a class="chip goal-{{ $key }} {{ $goal === $key ? 'on' : '' }}" href="{{ route('menu.show', ['meal' => $meal, 'goal' => $key]) }}">{{ $label }}</a>
             @endforeach
         </div>
         <p class="stat">@naira($meal->priceFor($goal))</p>

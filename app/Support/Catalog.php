@@ -5,8 +5,8 @@ namespace App\Support;
 class Catalog
 {
     public const GOALS = [
-        'cut' => 'Something Light',
-        'maintain' => 'Something Just Right',
+        'cut' => 'Light',
+        'maintain' => 'Just Right',
         // 'bulk' => 'Bulk',
     ];
 
@@ -21,7 +21,7 @@ class Catalog
         'lunch' => 'Lunch',
         'dinner' => 'Dinner',
         // 'snack' => 'Snack',
-        'bread' => 'Breads & bakes',
+        // 'bread' => 'Breads & bakes',
     ];
 
     public const DAYS = [
@@ -50,8 +50,13 @@ class Catalog
     public const QUIZ_GOALS = [
         'lose' => 'Lose weight',
         'maintain' => 'Maintain weight',
-        // 'gain' => 'Gain weight',
-        // 'muscle' => 'Build muscle',
+        'gain' => 'Gain weight',
+        'muscle' => 'Build muscle',
+    ];
+
+    public const QUIZ_GOALS_SOON = [
+        'gain',
+        'muscle',
     ];
 
     /** Portion multiplier against the maintain recipe. */

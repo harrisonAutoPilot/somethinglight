@@ -23,6 +23,7 @@ Route::post('/menu/{meal}/add', [MenuController::class, 'add'])->name('menu.add'
 Route::get('/quiz', [QuizController::class, 'create'])->name('quiz.create');
 Route::post('/quiz', [QuizController::class, 'store'])->name('quiz.store');
 Route::get('/quiz/{quiz}/pdf', [QuizController::class, 'pdf'])->name('quiz.pdf');
+Route::get('/quiz/{quiz}/menu', [QuizController::class, 'menu'])->name('quiz.menu');
 Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
 
 Route::get('/packs/suggest', [PackController::class, 'suggest'])->name('packs.suggest');

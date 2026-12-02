@@ -39,6 +39,7 @@ class QuizReport
             'weight' => $this->weightLabel((float) $quiz->weight_kg),
             'date' => $quiz->created_at?->timezone(config('app.timezone'))->format('j F Y') ?? now()->format('j F Y'),
             'steps' => $this->steps($quiz, $activity, $muscle),
+            'plates' => $this->plates((int) $quiz->calorie_target),
             'plans' => $plans,
             'range' => $quiz->plan?->calorie_ranges[$goal] ?? null,
         ];
@@ -70,6 +71,17 @@ class QuizReport
             ['Resting burn', 'Mifflin–St Jeor, from weight, height, age, and sex.', number_format($quiz->bmr).' kcal'],
             ['Daily burn', $activity['label'].'. Multiplied by '.$activity['factor'].'.', number_format($quiz->tdee).' kcal'],
             ['Your target', $target, number_format($quiz->calorie_target).' kcal'],
+        ];
+    }
+
+    private function plates(int $target): array
+    {
+        $share = intdiv($target, 3);
+
+        return [
+            ['meal' => 'Breakfast', 'kcal' => $share],
+            ['meal' => 'Lunch', 'kcal' => $share],
+            ['meal' => 'Dinner', 'kcal' => $target - ($share * 2)],
         ];
     }
 

@@ -9,7 +9,14 @@
         <h2>Goal</h2>
         <p class="muted">Choose up to three.</p>
         @foreach (\App\Support\Catalog::QUIZ_GOALS as $key => $label)
-            <label class="choice"><input type="checkbox" name="goals[]" value="{{ $key }}"> {{ $label }}</label>
+            @php $soon = in_array($key, \App\Support\Catalog::QUIZ_GOALS_SOON, true); @endphp
+            <label class="choice {{ $soon ? 'soon' : '' }}">
+                <input type="checkbox" name="goals[]" value="{{ $key }}" @disabled($soon)>
+                <span>{{ $label }}</span>
+                @if ($soon)
+                    <span class="badge soon">Coming soon</span>
+                @endif
+            </label>
         @endforeach
         <button class="btn" type="button" data-next>Next</button>
     </div>

@@ -23,6 +23,10 @@ class MenuController extends Controller
         $type = $request->string('type')->toString();
         $category = $request->string('category')->toString();
         $search = Search::term($request);
+        $kcal = $request->integer('kcal');
+        if ($kcal < 1) {
+            $kcal = null;
+        }
 
         $meals = Meal::query()
             ->whereIn('meal_type', array_keys(Catalog::MEAL_TYPES))
@@ -35,10 +39,25 @@ class MenuController extends Controller
             ->when(isset(Catalog::CATEGORIES[$category]), fn ($q) => $q->whereJsonContains('categories', $category))
             ->orderBy('meal_type')
             ->orderBy('name')
-            ->get()
-            ->groupBy('meal_type');
+            ->get();
 
-        return view('menu.index', compact('meals', 'goal', 'type', 'category', 'search'));
+        $calorieOptions = $meals
+            ->map(fn (Meal $meal) => (int) round($meal->nutritionFor($goal)['kcal']))
+            ->unique();
+        if ($kcal !== null) {
+            $calorieOptions->push($kcal);
+        }
+        $calorieOptions = $calorieOptions->unique()->sort()->values();
+
+        if ($kcal !== null) {
+            $meals = $meals
+                ->filter(fn (Meal $meal) => $meal->nutritionFor($goal)['kcal'] <= $kcal)
+                ->sortBy(fn (Meal $meal) => sprintf('%s-%08.1f-%s', $meal->meal_type, $meal->nutritionFor($goal)['kcal'], $meal->name));
+        }
+
+        $meals = $meals->groupBy('meal_type');
+
+        return view('menu.index', compact('meals', 'goal', 'type', 'category', 'search', 'kcal', 'calorieOptions'));
     }
 
     public function suggest(Request $request): JsonResponse

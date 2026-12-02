@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BodyQuiz;
+use App\Models\Meal;
 use App\Services\CalorieCalculator;
 use App\Services\DocumentPrinter;
 use App\Services\QuizReport;
@@ -25,7 +26,7 @@ class QuizController extends Controller
     {
         $data = $request->validate([
             'goals' => 'required|array|min:1|max:3',
-            'goals.*' => 'in:'.implode(',', array_keys(Catalog::QUIZ_GOALS)),
+            'goals.*' => 'in:'.implode(',', array_diff(array_keys(Catalog::QUIZ_GOALS), Catalog::QUIZ_GOALS_SOON)),
             'weight' => 'required_without:weight_kg|numeric|min:1',
             'weight_unit' => 'required_with:weight|in:kg,lb',
             'weight_kg' => 'required_without:weight|numeric|min:35|max:250',
@@ -73,6 +74,37 @@ class QuizController extends Controller
     public function show(BodyQuiz $quiz, QuizReport $report): View
     {
         return view('quiz.result', $report->present($quiz));
+    }
+
+    public function menu(BodyQuiz $quiz, QuizReport $report): View
+    {
+        $presented = $report->present($quiz);
+        $goal = isset(Catalog::GOALS[$quiz->recommended_goal]) ? $quiz->recommended_goal : 'cut';
+        $meals = Meal::query()
+            ->whereIn('meal_type', ['breakfast', 'lunch', 'dinner'])
+            ->get();
+
+        $sections = collect($presented['plates'])->map(function (array $plate) use ($meals, $goal) {
+            $type = strtolower($plate['meal']);
+            $fitting = $meals
+                ->where('meal_type', $type)
+                ->filter(fn (Meal $meal) => $meal->nutritionFor($goal)['kcal'] <= $plate['kcal'])
+                ->sortBy(fn (Meal $meal) => sprintf('%08.1f-%s', $meal->nutritionFor($goal)['kcal'], $meal->name))
+                ->values();
+
+            return [
+                'label' => $plate['meal'],
+                'kcal' => $plate['kcal'],
+                'meals' => $fitting,
+            ];
+        });
+
+        return view('quiz.menu', [
+            'quiz' => $quiz,
+            'goal' => $goal,
+            'goalLabel' => $presented['goal'],
+            'sections' => $sections,
+        ]);
     }
 
     public function pdf(BodyQuiz $quiz, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse
