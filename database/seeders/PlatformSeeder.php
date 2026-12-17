@@ -192,9 +192,9 @@ class PlatformSeeder extends Seeder
 
         $byName = Meal::query()->get()->keyBy('name');
         $pack = Schedule::query()->create([
-            'name' => '1500 Light Day',
+            'name' => 'Something Light',
             'slug' => '1500-light-day',
-            'description' => 'Three plates aimed at about 1,500 kcal on the cut tier. Breakfast, lunch, and dinner are already chosen. Swap anything that does not suit you.',
+            'description' => 'Get the food you love for less calories, under 500 kcal per portion. We serve you healthier versions of familiar foods with calculated calories.',
             'goal' => 'cut',
             'is_public' => true,
             'is_spotlight' => true,
@@ -222,9 +222,9 @@ class PlatformSeeder extends Seeder
         }
 
         $office = Schedule::query()->create([
-            'name' => 'Office Lunch Set',
+            'name' => 'Something Just Right',
             'slug' => 'office-lunch-set',
-            'description' => 'Five weekday lunches for people who want the decision made before Monday.',
+            'description' => 'You get the same food you love with more healthy calories calculated, 550-750 kcal per portion. We serve portioned meals just right for your goals.',
             'goal' => 'maintain',
             'is_public' => true,
             'is_spotlight' => true,
@@ -312,18 +312,28 @@ class PlatformSeeder extends Seeder
             'published_at' => now()->subDays(2),
         ]);
 
-        $faqs = [
-            ['Plans & calories', 'What do Something Light and Something Just Right mean?', 'They are portion sizes of the same recipe. Something Light is the smaller plate. Something Just Right is the steady one. Price and macros change with the size.'],
-            ['Plans & calories', 'What is the difference between the quiz and building a week?', 'The quiz estimates a calorie target from your body and activity, then points at a plan. Building a week lets you pick every plate yourself.'],
-            ['Delivery', 'Where do you deliver?', 'Across the areas listed at checkout. Each area has its own fee. Pickup is free.'],
-            ['Delivery', 'Can I get a meal today?', 'Only plates with portions already prepared, and only while the same-day pass is open. Everything else is a preorder for the next delivery day. Weekend plates leave on Friday.'],
-            ['Subscriptions', 'Can I pause?', 'Yes, before 10:00 PM the day before the next delivery. Tell us when to resume.'],
-            ['Subscriptions', 'Can I ban a meal?', 'Yes. Your blacklist is a hard stop. We will not assign those plates.'],
-            ['Pricing & payment', 'How do partner codes work?', 'An approved partner code takes 10% off the meal subtotal. The partner earns 10% of what you pay for the meals, after a 7-day hold, paid on Friday.'],
-            ['Storage & quality', 'How long do the meals keep?', 'Most plates keep 2–3 days in the fridge. Cold dishes say so on the meal page and should not be reheated.'],
-            ['Health', 'Do you cover allergies?', 'Each meal lists its allergens. Add yours from the prompt on the home page, or later from your profile. This is not a medical prescription.'],
-            ['Help', 'How do I reach you?', 'Use the account page after you order, or write to the kitchen office from the details on your receipt.'],
-        ];
+     
+$faqs = [
+    // ['Plans & Calories', 'What do Something Light and Something Just Right mean?', 'They are two portion sizes of the same meal. Something Light is a smaller serving, while Something Just Right offers a more satisfying portion. Pricing and nutritional information (macros) vary based on the portion size.'],
+
+    ['Ordering', 'How do I place an order?', 'You can place an order directly through our website by browsing the menu, selecting your preferred meals, and completing checkout. You can also order through our official social media platforms.'],
+
+    ['Delivery', 'Where do you deliver?', 'We deliver your Something Light meals across Abuja. You can also pick up your order from our stall at The Axis. For added convenience, you can subscribe to our I Don’t Like Stress delivery plan and enjoy hassle-free meal deliveries.'],
+
+    ['Ordering', 'Can I order a meal for same-day delivery?', 'Absolutely! You do not have to calculate calories or follow a specific meal plan every time you order. If you know what you want, simply place your order. We are always happy to serve you!'],
+
+    // ['Subscriptions', 'Can I pause my subscription?', 'Yes! You can pause your subscription by notifying us before 10:00 PM on the day before your next scheduled delivery. Simply let us know when you would like your deliveries to resume.'],
+
+    // ['Subscriptions', 'Can I exclude certain meals from my subscription?', 'Absolutely! You can blacklist meals you do not want. Any meal on your blacklist will be excluded from your subscription assignments. We respect your preferences and will never assign a blacklisted meal to you.'],
+
+    // ['Pricing & Payments', 'How do partner codes work?', 'An approved partner code gives you a 10% discount on your meal subtotal. Your referring partner also earns a 10% commission on the amount you pay for meals. Commissions are subject to a 7-day holding period and are paid every Friday.'],
+
+    // ['Food Storage & Quality', 'How long can I keep my meals?', 'Most meals can be safely stored in the refrigerator for 2–3 days. Any meals that require special storage or should be eaten cold will have clear instructions on their respective menu pages. Please follow the storage and reheating instructions provided for each meal.'],
+
+    // ['Health & Nutrition', 'Do you cater to food allergies?', 'Yes! Each meal includes information about its known allergens. You can specify your allergies using the prompt on the homepage or update your preferences later from your profile. Please review the allergen information carefully before ordering. Our meal information is intended to guide your food choices and is not a substitute for professional medical or dietary advice.'],
+
+    // ['Customer Support', 'How can I contact you?', 'For assistance with an order or subscription, visit the account page after placing your order. You can also contact our kitchen office using the contact details provided on your order receipt. We will be happy to assist you.'],
+];
         foreach ($faqs as $i => [$category, $question, $answer]) {
             Faq::query()->create(compact('category', 'question', 'answer') + ['sort' => $i]);
         }

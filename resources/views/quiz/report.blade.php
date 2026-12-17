@@ -11,9 +11,9 @@
                 <p class="report-goal">{{ $goal }} · {{ $goalNote }}</p>
             </div>
             <div class="report-day">
-                <p class="report-kicker">Based on your calories needs</p>
+                <p class="report-kicker">Based on your calorie needs</p>
                 <h2><a href="{{ route('quiz.menu', $quiz) }}">Browse the menu</a></h2>
-                <p>{{ number_format($quiz->calorie_target) }} kcal, shared across breakfast, lunch, and dinner.</p>
+                <p>{{ number_format($quiz->calorie_target) }} kcal, We have calculated your calories, and shared your daily calorie goal across breakfast, lunch and dinner..</p>
                 <ul>
                     @foreach ($plates as $plate)
                         <li>

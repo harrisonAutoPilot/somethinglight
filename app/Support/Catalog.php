@@ -5,8 +5,8 @@ namespace App\Support;
 class Catalog
 {
     public const GOALS = [
-        'cut' => 'Light',
-        'maintain' => 'Just Right',
+        'cut' => '< 500 kcal',
+        'maintain' => '550-750 kcal',
         // 'bulk' => 'Bulk',
     ];
 

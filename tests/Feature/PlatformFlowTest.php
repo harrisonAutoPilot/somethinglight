@@ -19,6 +19,22 @@ class PlatformFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_about_menu_opens_the_four_pages(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('About Us')
+            ->assertSee('Why "Something Light?"', false)
+            ->assertSee('About the Founder')
+            ->assertSee('I Don\'t Like Stress Subscription', false)
+            ->assertSee('The Calorie Calculator');
+
+        $this->get(route('about.show', 'why'))->assertOk()->assertSee('Why "Something Light?"', false);
+        $this->get(route('about.show', 'founder'))->assertOk()->assertSee('About the Founder');
+        $this->get(route('about.show', 'subscription'))->assertOk()->assertSee('I Don\'t Like Stress Subscription', false);
+        $this->get(route('about.show', 'missing'))->assertNotFound();
+    }
+
     public function test_quiz_uses_mifflin_st_jeor_and_a_cut_target(): void
     {
         $this->seed(PlatformSeeder::class);

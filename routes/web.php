@@ -48,6 +48,7 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/faqs/suggest', [PageController::class, 'suggestFaq'])->name('faq.suggest');
 Route::get('/faqs', [PageController::class, 'faq'])->name('faq');
+Route::get('/about/{page}', [PageController::class, 'about'])->name('about.show');
 Route::get('/partners', [PageController::class, 'partners'])->name('partners');
 Route::get('/professionals', [PageController::class, 'professionals'])->name('professionals');
 Route::post('/partners/apply', [PageController::class, 'applyPartner'])->name('partners.apply');

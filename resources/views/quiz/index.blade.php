@@ -1,8 +1,8 @@
 @extends('layouts.site')
 @section('title', 'Body quiz')
 @section('content')
-<h1>You eat. We count.</h1>
-<p class="lede">Three short steps. Then view the result here, or download the same report as a PDF.</p>
+<h1>We count, so you can eat.</h1>
+<p class="lede">Use our free calorie calculator to estimate your body's calorie needs. </p>
 <form method="post" action="{{ route('quiz.store') }}" id="quiz">
     @csrf
     <div class="card" data-step="1">

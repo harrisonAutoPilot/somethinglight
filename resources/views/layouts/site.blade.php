@@ -19,6 +19,16 @@
         <nav class="nav">
             <a href="{{ route('menu.index') }}">Menu</a>
             <a href="{{ route('quiz.create') }}">Body quiz</a>
+            <div class="nav-drop">
+                <button type="button" class="nav-drop-label">About Us</button>
+                <div class="nav-drop-panel">
+                    {{-- <p>About Us</p> --}}
+                    <a href="{{ route('about.show', 'why') }}">Why "Something Light?"</a>
+                    <a href="{{ route('about.show', 'founder') }}">About the Founder</a>
+                    <a href="{{ route('about.show', 'subscription') }}">I Don't Like Stress Subscription</a>
+                    <a href="{{ route('quiz.create') }}">The Calorie Calculator</a>
+                </div>
+            </div>
             {{-- <a href="{{ route('packs.index') }}">Packs</a> --}}
             {{-- <a href="{{ route('build.index') }}">Build a week</a> --}}
             {{-- <a href="{{ route('plans.index') }}">Plans</a> --}}

@@ -51,6 +51,27 @@ class PageController extends Controller
         return response()->json($faqs);
     }
 
+    public function about(string $page): View
+    {
+        $pages = [
+            'why' => [
+                'Why "Something Light?"',
+                'Something Light is the smaller plate. Something Just Right is the steady one. Same recipe, two sizes, and the number is already counted. The name is the portion, not a lecture.',
+            ],
+            'founder' => [
+                'About the Founder',
+                'The kitchen is in Abuja. The idea is one recipe, plated two ways, so you can eat without doing the counting yourself.',
+            ],
+            'subscription' => [
+                'I Don\'t Like Stress Subscription',
+                'A week of plates, already chosen. Weekday food is decided before Monday, and you can pause before 10:00 PM the night before if the week changes. Delivery runs across Abuja, and pickup is free.',
+            ],
+        ];
+        abort_unless(isset($pages[$page]), 404);
+
+        return view('pages.legal', ['title' => $pages[$page][0], 'body' => $pages[$page][1]]);
+    }
+
     public function partners(): View
     {
         return view('pages.partners');

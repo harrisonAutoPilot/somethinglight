@@ -7,7 +7,7 @@
 @include('quiz.report')
 <div class="row" style="margin-top:1.1rem">
     <a class="btn leaf" href="{{ route('quiz.pdf', $quiz) }}">Download PDF</a>
-    <a class="btn secondary" href="{{ route('menu.index', ['goal' => $quiz->recommended_goal]) }}">See the menu on {{ $goal }}</a>
+    <a class="btn secondary" href="{{ route('menu.index', ['goal' => $quiz->recommended_goal]) }}">Browse the menu on {{ $goal }}</a>
     @if ($quiz->plan)
         @auth
             <form method="post" action="{{ route('checkout.start') }}">
