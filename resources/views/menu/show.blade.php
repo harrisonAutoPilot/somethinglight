@@ -5,7 +5,11 @@
 <p><a href="{{ route('menu.index', ['goal' => $goal]) }}">Back to menu</a></p>
 <div class="split">
     <div>
-        <div class="plate {{ $meal->tone() }}" style="height:220px;border-radius:24px">{{ $meal->typeLabel() }}</div>
+        @if ($meal->imageUrl())
+            <img class="meal-hero-photo" src="{{ $meal->imageUrl() }}" alt="{{ $meal->name }}">
+        @else
+            <div class="plate {{ $meal->tone() }}" style="height:220px;border-radius:24px">{{ $meal->typeLabel() }}</div>
+        @endif
         <h1 style="margin-top:1rem">{{ $meal->name }}</h1>
         <p>{{ $meal->description }}</p>
         @if ($meal->why_special)

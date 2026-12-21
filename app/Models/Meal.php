@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\CloudinaryMedia;
 use App\Support\Catalog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Meal extends Model
 {
@@ -89,5 +89,10 @@ class Meal extends Model
     public function typeLabel(): string
     {
         return Catalog::MEAL_TYPES[$this->meal_type] ?? ucfirst($this->meal_type);
+    }
+
+    public function imageUrl(): ?string
+    {
+        return app(CloudinaryMedia::class)->url($this->image);
     }
 }

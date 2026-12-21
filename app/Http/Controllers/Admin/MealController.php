@@ -7,6 +7,7 @@ use App\Models\Allergen;
 use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Models\ScheduleItem;
+use App\Services\CloudinaryMedia;
 use App\Support\Catalog;
 use App\Support\Search;
 use Illuminate\Http\RedirectResponse;
@@ -131,7 +132,7 @@ class MealController extends Controller
         $data['prices']['bulk'] = $data['prices']['bulk'] ?? ($existingPrices['bulk'] ?? $data['prices']['maintain']);
         $data['nutrition']['bulk'] = $data['nutrition']['bulk'] ?? ($existingNutrition['bulk'] ?? $data['nutrition']['maintain']);
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('meals', 'public');
+            $data['image'] = app(CloudinaryMedia::class)->upload($request->file('image'), 'meals');
         } else {
             unset($data['image']);
         }

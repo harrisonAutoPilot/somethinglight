@@ -11,13 +11,47 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\CalorieCalculator;
+use App\Services\CloudinaryMedia;
 use Database\Seeders\PlatformSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 class PlatformFlowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_meal_photo_uploads_through_cloudinary(): void
+    {
+        $this->seed(PlatformSeeder::class);
+
+        $this->mock(CloudinaryMedia::class, function (MockInterface $mock) {
+            $mock->shouldReceive('upload')
+                ->once()
+                ->andReturn('https://res.cloudinary.com/zswus8w0/image/upload/v1/somethinglight/meals/citrus.jpg');
+            $mock->shouldReceive('url')->andReturnUsing(fn (?string $path) => $path);
+        });
+
+        $admin = User::query()->where('email', 'admin@somethinglight.test')->firstOrFail();
+        $meal = Meal::query()->where('slug', 'citrus-herb-chicken-jollof-quinoa')->firstOrFail();
+
+        $this->actingAs($admin)->put(route('admin.meals.update', $meal), [
+            'name' => $meal->name,
+            'meal_type' => $meal->meal_type,
+            'description' => $meal->description,
+            'prices' => $meal->prices,
+            'nutrition' => $meal->nutrition,
+            'categories' => $meal->categories ?? [],
+            'prepared_qty' => $meal->prepared_qty,
+            'image' => UploadedFile::fake()->image('citrus.jpg', 640, 480),
+        ])->assertRedirect();
+
+        $this->assertSame(
+            'https://res.cloudinary.com/zswus8w0/image/upload/v1/somethinglight/meals/citrus.jpg',
+            $meal->fresh()->image
+        );
+    }
 
     public function test_about_menu_opens_the_four_pages(): void
     {

@@ -15,7 +15,13 @@
     <div class="field"><label>Description</label><textarea name="description" required>{{ old('description', $meal->description) }}</textarea></div>
     <div class="field"><label>Why it is on the menu</label><textarea name="why_special">{{ old('why_special', $meal->why_special) }}</textarea></div>
     <div class="field"><label>Storage</label><textarea name="storage_instructions">{{ old('storage_instructions', $meal->storage_instructions) }}</textarea></div>
-    <div class="field"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+    <div class="field">
+        <label>Photo</label>
+        @if ($meal->imageUrl())
+            <p><img src="{{ $meal->imageUrl() }}" alt="{{ $meal->name }}" style="max-width:12rem;border-radius:12px"></p>
+        @endif
+        <input type="file" name="image" accept="image/*">
+    </div>
     <h3>Price and nutrition by tier</h3>
     @foreach (\App\Support\Catalog::GOALS as $goal => $label)
         <h4>{{ $label }}</h4>
