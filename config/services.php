@@ -43,8 +43,4 @@ return [
         'folder' => env('CLOUDINARY_FOLDER', 'somethinglight'),
     ],
 
-    'chrome' => [
-        'path' => env('CHROME_PATH'),
-    ],
-
 ];

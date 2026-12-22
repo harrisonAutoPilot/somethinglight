@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\BodyQuiz;
 use App\Models\Plan;
 use App\Support\Catalog;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 
 class QuizReport
 {
@@ -45,11 +47,11 @@ class QuizReport
         ];
     }
 
-    public function pdf(BodyQuiz $quiz, DocumentPrinter $printer): string
+    public function pdf(BodyQuiz $quiz): Response
     {
-        $html = view('quiz.pdf', $this->present($quiz))->render();
-
-        return $printer->toPdf($html);
+        return Pdf::loadView('quiz.pdf', $this->present($quiz))
+            ->setPaper('a4')
+            ->download('Something-Light-'.$quiz->calorie_target.'-kcal.pdf');
     }
 
     private function steps(BodyQuiz $quiz, array $activity, bool $muscle): array

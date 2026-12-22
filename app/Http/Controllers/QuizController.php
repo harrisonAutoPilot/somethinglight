@@ -5,15 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\BodyQuiz;
 use App\Models\Meal;
 use App\Services\CalorieCalculator;
-use App\Services\DocumentPrinter;
 use App\Services\QuizReport;
 use App\Support\Catalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class QuizController extends Controller
 {
@@ -22,7 +21,7 @@ class QuizController extends Controller
         return view('quiz.index');
     }
 
-    public function store(Request $request, CalorieCalculator $calculator, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse
+    public function store(Request $request, CalorieCalculator $calculator, QuizReport $report): RedirectResponse|Response
     {
         $data = $request->validate([
             'goals' => 'required|array|min:1|max:3',
@@ -65,7 +64,7 @@ class QuizController extends Controller
         }
 
         if (($data['intent'] ?? 'view') === 'pdf') {
-            return $this->download($quiz, $report, $printer);
+            return $this->download($quiz, $report);
         }
 
         return redirect()->route('quiz.show', $quiz);
@@ -107,9 +106,9 @@ class QuizController extends Controller
         ]);
     }
 
-    public function pdf(BodyQuiz $quiz, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse
+    public function pdf(BodyQuiz $quiz, QuizReport $report): RedirectResponse|Response
     {
-        return $this->download($quiz, $report, $printer);
+        return $this->download($quiz, $report);
     }
 
     private function weightInKg(array $data): float
@@ -131,10 +130,10 @@ class QuizController extends Controller
         return $kg;
     }
 
-    private function download(BodyQuiz $quiz, QuizReport $report, DocumentPrinter $printer): RedirectResponse|BinaryFileResponse
+    private function download(BodyQuiz $quiz, QuizReport $report): RedirectResponse|Response
     {
         try {
-            $path = $report->pdf($quiz, $printer);
+            return $report->pdf($quiz);
         } catch (\Throwable $e) {
             Log::warning('The PDF could not be prepared.', [
                 'reason' => $e->getMessage(),
@@ -144,7 +143,5 @@ class QuizController extends Controller
                 'pdf' => 'The PDF could not be prepared. The result is still here.',
             ]);
         }
-
-        return response()->download($path, 'Something-Light-'.$quiz->calorie_target.'-kcal.pdf')->deleteFileAfterSend();
     }
 }
