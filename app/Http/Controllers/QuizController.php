@@ -136,7 +136,9 @@ class QuizController extends Controller
         try {
             $path = $report->pdf($quiz, $printer);
         } catch (\Throwable $e) {
-            Log::warning($e->getMessage());
+            Log::warning('The PDF could not be prepared.', [
+                'reason' => $e->getMessage(),
+            ]);
 
             return redirect()->route('quiz.show', $quiz)->withErrors([
                 'pdf' => 'The PDF could not be prepared. The result is still here.',
